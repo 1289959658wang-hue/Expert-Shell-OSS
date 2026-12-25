@@ -48,7 +48,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
     tb = report.get("track_b")
 
     lines: list[str] = [
-        "# `expert-shell` Dual-Dimension Benchmark Report: 「构图快 + 跑得快」",
+        "# `expert-shell` Dual-Dimension Benchmark Report: Fast to Build & Fast to Run",
         "",
     ]
     if mode == "quick":
@@ -89,7 +89,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         s = ta["summary"]
         lines.extend(
             [
-                f"- **Track A (「跑得快」 — 8 Architectures, 25.9K → 75.5M Params)**:",
+                f"- **Track A (Runtime Speed — 8 Architectures, 25.9K → 75.5M Params)**:",
                 f"  - Up to **`{s['max_speedup_t2']:.2f}x`** single-step CPU speedup at `threads=2` (and **`{s['max_speedup_t1']:.2f}x`** at `threads=1`); geometric mean speedup across the 7 standard & Micro-MoE models at `2T` is **`{s['geomean_speedup_t2_standard_and_micro_moe']:.2f}x`**.",
                 f"  - Cold-start Time-to-First-Inference (fresh OS process → 1st prediction): **`{s['median_cold_speedup']:.2f}x` median** (up to **`{s['max_cold_speedup']:.2f}x`**) faster without importing PyTorch.",
                 f"  - Peak Working Set RSS memory: **`{s['median_rss_ratio']:.2f}x` median** (up to **`{s['max_rss_ratio']:.2f}x`**) lower memory footprint.",
@@ -104,7 +104,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
         es = au["expertshell_declarative"]["audit"]
         lines.extend(
             [
-                f"- **Track B (「构图快」 — 0-Code 7-Topology Sweep & Effort Audit)**:",
+                f"- **Track B (Build Speed — 0-Code 7-Topology Sweep & Effort Audit)**:",
                 f"  - Swept **7 radically different topologies** (`Linear` → `ResMLP` → `Stateful GRU` → `Streaming CausalTCN` → `BidirCNN+CrossAttn` → `Looped R=4` → `Sparse Micro-MoE 8E/K2`) on ONE unified 420D 3-block multimodal contract in **`{sw['total_sweep_wall_ms']:.0f} ms`** total (validate + compile + AVX2 budget solve + build + ONNX export + parity check), with **`0` lines of custom `nn.Module`** and worst `max_abs_diff = {sw['worst_max_abs_diff']:.2e}`.",
                 f"  - Honest AST Audit (`BidirCNN + CrossAttn + Evidential + Student-t MDN + Baked Z-Score + ONNX Export + Zero-PyTorch Runtime`): **`{hw['code_loc']}` Python code LOC** (`{hw['nn_module_classes']}` custom `nn.Module` classes, `{au['handwritten_pytorch']['total_manual_shape_and_slice_ops']}` manual shape/slice ops) reduced to **`{es['code_loc']}` Python code LOC** (`0` `nn.Module` classes, **`{cmp['python_code_loc_ratio']:.1f}x` fewer Python LOC / `-{cmp['python_code_loc_reduction_pct']:.1f}%`**) + declarative `{au['expertshell_declarative']['graph_nodes']}`-node `.graph.json`.",
             ]
@@ -119,7 +119,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             [
                 "---",
                 "",
-                "## Track A — 「跑得快」PyTorch CPU Eager vs `expert-shell` Zero-PyTorch ONNX",
+                "## Track A — Runtime Speed: PyTorch CPU Eager vs `expert-shell` Zero-PyTorch ONNX",
                 "",
                 "### 1. Single-Step CPU Inference Latency (`threads=1` and `threads=2`) & Numerical Parity",
                 "",
@@ -206,7 +206,7 @@ def render_markdown_report(report: dict[str, Any]) -> str:
             [
                 "---",
                 "",
-                "## Track B — 「构图快」0-Code Multi-Topology Sweep & Engineering Effort Audit",
+                "## Track B — Build Speed: 0-Code Multi-Topology Sweep & Engineering Effort Audit",
                 "",
                 "### 1. Same-Task 7-Topology Instant Sweep (`420D` 3-Block Input → `action[4]` + `control[2]`)",
                 "",

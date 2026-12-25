@@ -1,4 +1,4 @@
-# `expert-shell` Dual-Dimension Benchmark Report: 「构图快 + 跑得快」
+# `expert-shell` Dual-Dimension Benchmark Report: Fast to Build & Fast to Run
 
 > **Publication-Grade Run (`--full` mode)**: Executed with full warmup, steady-state iteration counts,
 > and multi-trial isolated subprocess cold-start measurements.
@@ -13,18 +13,18 @@
 
 ## Executive Summary
 
-- **Track A (「跑得快」 — 8 Architectures, 25.9K → 75.5M Params)**:
+- **Track A (Runtime Speed — 8 Architectures, 25.9K → 75.5M Params)**:
   - Up to **`9.65x`** single-step CPU speedup at `threads=2` (and **`8.05x`** at `threads=1`); geometric mean speedup across the 7 standard & Micro-MoE models at `2T` is **`4.17x`**.
   - Cold-start Time-to-First-Inference (fresh OS process → 1st prediction): **`9.84x` median** (up to **`11.10x`**) faster without importing PyTorch.
   - Peak Working Set RSS memory: **`5.04x` median** (up to **`5.35x`**) lower memory footprint.
   - Numerical Parity: **8/8 PASS** (worst `max_abs_diff = 1.05e-05 <= 1e-4`, including 5-step stateful GRU & CausalTCN cache rollouts).
-- **Track B (「构图快」 — 0-Code 7-Topology Sweep & Effort Audit)**:
+- **Track B (Build Speed — 0-Code 7-Topology Sweep & Effort Audit)**:
   - Swept **7 radically different topologies** (`Linear` → `ResMLP` → `Stateful GRU` → `Streaming CausalTCN` → `BidirCNN+CrossAttn` → `Looped R=4` → `Sparse Micro-MoE 8E/K2`) on ONE unified 420D 3-block multimodal contract in **`3668 ms`** total (validate + compile + AVX2 budget solve + build + ONNX export + parity check), with **`0` lines of custom `nn.Module`** and worst `max_abs_diff = 4.77e-06`.
   - Honest AST Audit (`BidirCNN + CrossAttn + Evidential + Student-t MDN + Baked Z-Score + ONNX Export + Zero-PyTorch Runtime`): **`394` Python code LOC** (`10` custom `nn.Module` classes, `53` manual shape/slice ops) reduced to **`50` Python code LOC** (`0` `nn.Module` classes, **`7.9x` fewer Python LOC / `-87.3%`**) + declarative `13`-node `.graph.json`.
 
 ---
 
-## Track A — 「跑得快」PyTorch CPU Eager vs `expert-shell` Zero-PyTorch ONNX
+## Track A — Runtime Speed: PyTorch CPU Eager vs `expert-shell` Zero-PyTorch ONNX
 
 ### 1. Single-Step CPU Inference Latency (`threads=1` and `threads=2`) & Numerical Parity
 
@@ -63,7 +63,7 @@
 
 ---
 
-## Track B — 「构图快」0-Code Multi-Topology Sweep & Engineering Effort Audit
+## Track B — Build Speed: 0-Code Multi-Topology Sweep & Engineering Effort Audit
 
 ### 1. Same-Task 7-Topology Instant Sweep (`420D` 3-Block Input → `action[4]` + `control[2]`)
 

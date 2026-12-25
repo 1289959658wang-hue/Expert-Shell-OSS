@@ -1,5 +1,7 @@
 # Expert Shell & Studio Command Handbook
 
+**English** | [简体中文](command.zh-CN.md)
+
 All commands below run from the repository root (`Expert-Shell-OSS`).
 
 ## 1. Environment Setup
@@ -51,4 +53,4 @@ python -m venv .venv
 
 ## 5. Run Public Showcases & Speed Benchmarks
 
-See [`showcases/README.md`](showcases/README.md) for all 4 public domains and the PyTorch vs ONNX speed suite.
+See [`showcases/README.md`](showcases/README.md) for all 4 public domains and the PyTorch vs ONNX speed benchmark suite.
