@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "name": "sig_tcn_1d",
+  "description": "Streaming 1D Causal TCN temporal signal model consuming 16-step frame envelopes (10D/frame) with dilated causal convolutions (receptive field=15 frames) and stateful ONNX cache.",
+  "nodes": [
+    {
+      "id": "s_seq_frame",
+      "type": "state_block",
+      "title": "Temporal Frame Envelope (10D/step)",
+      "x": 60.0,
+      "y": 220.0,
+      "params": {
+        "block_name": "seq_frame",
+        "dim": 10,
+        "description": "Single temporal frame: log-RMS, delta log-RMS, 6 sub-band log-energies, ZCR, spectral centroid"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "Frame Packer (10D)",
+      "x": 360.0,
+      "y": 220.0,
+      "params": {
+        "order_override": "seq_frame"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Frame Z-Score Preprocessing",
+      "x": 640.0,
+      "y": 220.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 12.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "temporal_1",
+      "type": "temporal",
+      "title": "Dilated Causal TCN (64ch x 3L, RF=15)",
+      "x": 940.0,
+      "y": 220.0,
+      "params": {
+        "mode": "causal_tcn",
+        "tcn_channels": 64,
+        "tcn_layers": 3,
+        "tcn_kernel_size": 3
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "Frame Encoder + Causal TCN (~110K)",
+      "x": 1240.0,
+      "y": 220.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 110000,
+        "num_layers": 2,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.15,
+        "l2": 0.002
+      }
+    },
+    {
+      "id": "head_digit",
+      "type": "head_categorical",
+      "title": "Streaming Digit Categorical Head (10-class)",
+      "x": 1560.0,
+      "y": 220.0,
+      "params": {
+        "head_name": "digit",
+        "dim": 10,
+        "class_names": "0,1,2,3,4,5,6,7,8,9",
+        "loss": "ce",
+        "uncertainty_mode": "softmax",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "FSDD Temporal Sequence Dataset",
+      "x": 1560.0,
+      "y": 460.0,
+      "params": {
+        "data_path": "artifacts/showcases/signal_classification/signal_features_v1.npz",
+        "use_synthetic": false,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Streaming Class Selector",
+      "x": 1880.0,
+      "y": 140.0,
+      "params": {
+        "policy_head": "digit",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "Sequence Trainer & ONNX Exporter",
+      "x": 1880.0,
+      "y": 380.0,
+      "params": {
+        "epochs": 90,
+        "batch_size": 64,
+        "lr": 0.0025,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 20,
+        "seed": 42,
+        "out_dir": "artifacts/showcases/signal_classification/models/sig_tcn_1d"
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "Streaming Signal Classifier Sink",
+      "x": 2200.0,
+      "y": 140.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "Streaming 1D TCN Classifier"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_frame_packer",
+      "source": "s_seq_frame",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_packer_prep",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_prep_temporal",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "temporal_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_temporal_backbone",
+      "source": "temporal_1",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_backbone_head",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_digit",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_head_selector",
+      "source": "head_digit",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_head_trainer",
+      "source": "head_digit",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_dataset_trainer",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_selector_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    }
+  ]
+}

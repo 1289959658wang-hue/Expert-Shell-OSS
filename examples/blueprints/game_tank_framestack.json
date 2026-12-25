@@ -1,0 +1,49 @@
+{
+  "schema_version": 2,
+  "name": "game_tank_framestack",
+  "arch": "resmlp",
+  "num_layers": 2,
+  "target_params": 60000,
+  "hidden_activation": "gelu",
+  "norm": "layernorm",
+  "dropout": 0.05,
+  "l2": 0.0001,
+  "input_blocks": [
+    {
+      "name": "visual_emb",
+      "dim": 32,
+      "description": "Compact visual scene embedding per frame"
+    },
+    {
+      "name": "ego_state",
+      "dim": 8,
+      "description": "Player tank position, heading, cooldown, HP"
+    },
+    {
+      "name": "enemies",
+      "dim": 16,
+      "description": "Nearest enemy tanks and projectiles relative state"
+    }
+  ],
+  "input_dim": 224,
+  "temporal": {
+    "mode": "frame_stack",
+    "stack_frames": 4,
+    "frame_dim": 56
+  },
+  "heads": {
+    "move": {
+      "kind": "categorical",
+      "dim": 5,
+      "class_names": ["stay", "up", "down", "left", "right"]
+    },
+    "fire": {
+      "kind": "binary",
+      "dim": 1
+    }
+  },
+  "preprocess": {
+    "kind": "zscore",
+    "clip": 8.0
+  }
+}

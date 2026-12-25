@@ -1,0 +1,2598 @@
+{
+  "showcase": "signal_classification",
+  "total_elapsed_sec": 0.09,
+  "torch_num_threads": 3,
+  "dataset": {
+    "dataset_name": "FSDD (Free Spoken Digit Dataset)",
+    "dataset_source": "https://github.com/Jakobovski/free-spoken-digit-dataset/archive/refs/heads/master.zip",
+    "class_names": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "num_classes": 10,
+    "sample_rate": 8000,
+    "held_out_speaker": "yweweler",
+    "seen_speakers": [
+      "george",
+      "jackson",
+      "lucas",
+      "nicolas",
+      "theo"
+    ],
+    "split_counts": {
+      "train": 1750,
+      "val": 350,
+      "test_in_dist": 400,
+      "test_unseen_speaker": 500
+    },
+    "ood_counts": {
+      "broadband_noise": 100,
+      "chirp_sweep": 100,
+      "clipped_static": 100,
+      "tonal_siren": 100
+    },
+    "feature_blocks": {
+      "spec_2d": 512,
+      "seq_1d": 160,
+      "acoustic_stats": 24,
+      "total_flat": 696,
+      "seq_shape": [
+        16,
+        10
+      ],
+      "spec_shape": [
+        2,
+        16,
+        16
+      ]
+    },
+    "extract_seconds": 9.61,
+    "seed": 42
+  },
+  "expertshell_models": [
+    {
+      "name": "sig_resmlp",
+      "graph_file": "showcases/signal_classification/graphs/sig_resmlp.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": false,
+      "is_evidential": false,
+      "param_count": 156650,
+      "onnx_size_kb": 635.8,
+      "onnx_max_abs_diff": 3.6e-07,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 17,
+      "train_sec": 7.04,
+      "cpu_latency": {
+        "p50_ms": 0.047,
+        "p95_ms": 0.0808
+      },
+      "val": {
+        "accuracy": 0.9686,
+        "macro_f1": 0.9685,
+        "top2_acc": 0.9943,
+        "ece": 0.0181,
+        "nll": 0.0919
+      },
+      "test_in_dist": {
+        "accuracy": 0.975,
+        "macro_f1": 0.9749,
+        "top2_acc": 0.9875,
+        "ece": 0.0105,
+        "nll": 0.1352
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.864,
+        "macro_f1": 0.8543,
+        "top2_acc": 0.934,
+        "ece": 0.0921,
+        "nll": 0.7996
+      },
+      "selective_acc_85_id": 1.0,
+      "selective_acc_85_unseen": 0.9247,
+      "selective_acc_85_msp_id": 1.0,
+      "selective_acc_85_msp_unseen": 0.9247,
+      "ood_msp": {
+        "auroc": 0.9505,
+        "aupr": 0.9251,
+        "fpr95": 0.1525,
+        "id_mean": 0.0145,
+        "id_p90": 0.0086,
+        "ood_mean": 0.2049,
+        "ood_p10": 0.0039,
+        "abstain_threshold": 0.0627,
+        "abstain_rate_id": 0.06,
+        "abstain_rate_ood": 0.675,
+        "per_family_auroc": {
+          "broadband_noise": 0.9347,
+          "chirp_sweep": 0.9439,
+          "clipped_static": 0.9739,
+          "tonal_siren": 0.9496
+        },
+        "mixed_selective_acc_50": 0.885,
+        "mixed_ood_leak_at_50": 0.115
+      },
+      "ood_entropy": {
+        "auroc": 0.9531,
+        "aupr": 0.9368,
+        "fpr95": 0.155,
+        "id_mean": 0.0417,
+        "id_p90": 0.0541,
+        "ood_mean": 0.5498,
+        "ood_p10": 0.0277,
+        "per_family_auroc": {
+          "broadband_noise": 0.9349,
+          "chirp_sweep": 0.9453,
+          "clipped_static": 0.9791,
+          "tonal_siren": 0.9532
+        },
+        "mixed_selective_acc_50": 0.885,
+        "mixed_ood_leak_at_50": 0.115
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.8531,
+        "aupr": 0.776,
+        "fpr95": 0.44,
+        "id_mean": 0.0459,
+        "id_p90": 0.1931,
+        "ood_mean": 0.2049,
+        "ood_p10": 0.0039
+      },
+      "ood_evidential": null,
+      "ood_evidential_unseen_vs_ood": null,
+      "v3_telemetry": {},
+      "sample_act_check": {
+        "id_abstain": null,
+        "id_vacuity": null,
+        "ood_abstain": null,
+        "ood_vacuity": null
+      },
+      "active_param_count": 156650,
+      "is_moe": false
+    },
+    {
+      "name": "sig_tcn_1d",
+      "graph_file": "showcases/signal_classification/graphs/sig_tcn_1d.graph.json",
+      "graph_valid": true,
+      "input_mode": "seq",
+      "is_v3": false,
+      "is_evidential": false,
+      "param_count": 108922,
+      "onnx_size_kb": 442.8,
+      "onnx_max_abs_diff": 1.43e-06,
+      "streaming_seq_max_diff": 8.9e-07,
+      "parity_ok": true,
+      "best_epoch": 36,
+      "train_sec": 35.89,
+      "cpu_latency": {
+        "p50_ms": 1.0937,
+        "p95_ms": 1.9796,
+        "step_p50_ms": 0.059,
+        "step_p95_ms": 0.1346,
+        "note": "Full 16-step clip rollout (per-frame step P50=0.0590 ms)"
+      },
+      "val": {
+        "accuracy": 0.9714,
+        "macro_f1": 0.9713,
+        "top2_acc": 0.9886,
+        "ece": 0.0164,
+        "nll": 0.0971
+      },
+      "test_in_dist": {
+        "accuracy": 0.985,
+        "macro_f1": 0.985,
+        "top2_acc": 1.0,
+        "ece": 0.0095,
+        "nll": 0.0387
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.784,
+        "macro_f1": 0.7542,
+        "top2_acc": 0.928,
+        "ece": 0.1759,
+        "nll": 1.1097
+      },
+      "selective_acc_85_id": 1.0,
+      "selective_acc_85_unseen": 0.8424,
+      "selective_acc_85_msp_id": 1.0,
+      "selective_acc_85_msp_unseen": 0.8424,
+      "ood_msp": {
+        "auroc": 0.9252,
+        "aupr": 0.9143,
+        "fpr95": 0.3175,
+        "id_mean": 0.0097,
+        "id_p90": 0.0055,
+        "ood_mean": 0.1459,
+        "ood_p10": 0.0014,
+        "abstain_threshold": 0.1244,
+        "abstain_rate_id": 0.0275,
+        "abstain_rate_ood": 0.415,
+        "per_family_auroc": {
+          "broadband_noise": 0.8992,
+          "chirp_sweep": 0.9167,
+          "clipped_static": 0.9766,
+          "tonal_siren": 0.9084
+        },
+        "mixed_selective_acc_50": 0.8625,
+        "mixed_ood_leak_at_50": 0.1375
+      },
+      "ood_entropy": {
+        "auroc": 0.9269,
+        "aupr": 0.9209,
+        "fpr95": 0.3225,
+        "id_mean": 0.0288,
+        "id_p90": 0.0381,
+        "ood_mean": 0.3683,
+        "ood_p10": 0.0114,
+        "per_family_auroc": {
+          "broadband_noise": 0.9008,
+          "chirp_sweep": 0.9183,
+          "clipped_static": 0.979,
+          "tonal_siren": 0.9096
+        },
+        "mixed_selective_acc_50": 0.865,
+        "mixed_ood_leak_at_50": 0.135
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.8044,
+        "aupr": 0.7056,
+        "fpr95": 0.558,
+        "id_mean": 0.0411,
+        "id_p90": 0.1351,
+        "ood_mean": 0.1459,
+        "ood_p10": 0.0014
+      },
+      "ood_evidential": null,
+      "ood_evidential_unseen_vs_ood": null,
+      "v3_telemetry": {},
+      "sample_act_check": {
+        "id_abstain": null,
+        "id_vacuity": null,
+        "ood_abstain": null,
+        "ood_vacuity": null
+      },
+      "active_param_count": 108922,
+      "is_moe": false
+    },
+    {
+      "name": "sig_v3_cnn_spec",
+      "graph_file": "showcases/signal_classification/graphs/sig_v3_cnn_spec.graph.json",
+      "graph_valid": true,
+      "input_mode": "spec",
+      "is_v3": true,
+      "is_evidential": false,
+      "param_count": 225602,
+      "onnx_size_kb": 965.7,
+      "onnx_max_abs_diff": 3.6e-07,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 21,
+      "train_sec": 77.07,
+      "cpu_latency": {
+        "p50_ms": 0.5135,
+        "p95_ms": 0.8201
+      },
+      "val": {
+        "accuracy": 0.9886,
+        "macro_f1": 0.9885,
+        "top2_acc": 0.9943,
+        "ece": 0.0102,
+        "nll": 0.0648
+      },
+      "test_in_dist": {
+        "accuracy": 0.9975,
+        "macro_f1": 0.9975,
+        "top2_acc": 1.0,
+        "ece": 0.0022,
+        "nll": 0.0116
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.852,
+        "macro_f1": 0.822,
+        "top2_acc": 0.902,
+        "ece": 0.1347,
+        "nll": 1.0137
+      },
+      "selective_acc_85_id": 1.0,
+      "selective_acc_85_unseen": 0.9106,
+      "selective_acc_85_msp_id": 1.0,
+      "selective_acc_85_msp_unseen": 0.9106,
+      "ood_msp": {
+        "auroc": 0.9219,
+        "aupr": 0.9409,
+        "fpr95": 0.63,
+        "id_mean": 0.0016,
+        "id_p90": 0.0011,
+        "ood_mean": 0.1099,
+        "ood_p10": 0.0009,
+        "abstain_threshold": 0.0015,
+        "abstain_rate_id": 0.0725,
+        "abstain_rate_ood": 0.8275,
+        "per_family_auroc": {
+          "broadband_noise": 0.8047,
+          "chirp_sweep": 0.9654,
+          "clipped_static": 0.9719,
+          "tonal_siren": 0.9455
+        },
+        "mixed_selective_acc_50": 0.885,
+        "mixed_ood_leak_at_50": 0.115
+      },
+      "ood_entropy": {
+        "auroc": 0.9215,
+        "aupr": 0.9407,
+        "fpr95": 0.6275,
+        "id_mean": 0.0104,
+        "id_p90": 0.0103,
+        "ood_mean": 0.31,
+        "ood_p10": 0.009,
+        "per_family_auroc": {
+          "broadband_noise": 0.8048,
+          "chirp_sweep": 0.9651,
+          "clipped_static": 0.9716,
+          "tonal_siren": 0.9443
+        },
+        "mixed_selective_acc_50": 0.8875,
+        "mixed_ood_leak_at_50": 0.1125
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.8455,
+        "aupr": 0.8028,
+        "fpr95": 0.718,
+        "id_mean": 0.0156,
+        "id_p90": 0.0182,
+        "ood_mean": 0.1099,
+        "ood_p10": 0.0009
+      },
+      "ood_evidential": null,
+      "ood_evidential_unseen_vs_ood": null,
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_spec": [
+            1.0
+          ]
+        },
+        "loop_telemetry_id": {},
+        "routing_weights_unseen": {
+          "conv_spec": [
+            1.0
+          ]
+        },
+        "loop_telemetry_unseen": {},
+        "routing_weights_ood": {
+          "conv_spec": [
+            1.0
+          ]
+        },
+        "loop_telemetry_ood": {}
+      },
+      "sample_act_check": {
+        "id_abstain": null,
+        "id_vacuity": null,
+        "ood_abstain": null,
+        "ood_vacuity": null
+      },
+      "active_param_count": 225602,
+      "is_moe": false
+    },
+    {
+      "name": "sig_v3_multimodal_cat",
+      "graph_file": "showcases/signal_classification/graphs/sig_v3_multimodal_cat.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": true,
+      "is_evidential": false,
+      "param_count": 326642,
+      "onnx_size_kb": 1394.0,
+      "onnx_max_abs_diff": 2.4e-07,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 19,
+      "train_sec": 92.88,
+      "cpu_latency": {
+        "p50_ms": 0.7023,
+        "p95_ms": 1.0548
+      },
+      "val": {
+        "accuracy": 0.9914,
+        "macro_f1": 0.9915,
+        "top2_acc": 0.9971,
+        "ece": 0.008,
+        "nll": 0.0188
+      },
+      "test_in_dist": {
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "top2_acc": 1.0,
+        "ece": 0.006,
+        "nll": 0.0066
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.896,
+        "macro_f1": 0.8801,
+        "top2_acc": 0.958,
+        "ece": 0.0624,
+        "nll": 0.3658
+      },
+      "selective_acc_85_id": 1.0,
+      "selective_acc_85_unseen": 0.96,
+      "selective_acc_85_msp_id": 1.0,
+      "selective_acc_85_msp_unseen": 0.96,
+      "ood_msp": {
+        "auroc": 0.9496,
+        "aupr": 0.9384,
+        "fpr95": 0.1625,
+        "id_mean": 0.006,
+        "id_p90": 0.0051,
+        "ood_mean": 0.1306,
+        "ood_p10": 0.0038,
+        "abstain_threshold": 0.0148,
+        "abstain_rate_id": 0.05,
+        "abstain_rate_ood": 0.6425,
+        "per_family_auroc": {
+          "broadband_noise": 0.9405,
+          "chirp_sweep": 0.9708,
+          "clipped_static": 0.9521,
+          "tonal_siren": 0.9352
+        },
+        "mixed_selective_acc_50": 0.87,
+        "mixed_ood_leak_at_50": 0.13
+      },
+      "ood_entropy": {
+        "auroc": 0.9517,
+        "aupr": 0.9409,
+        "fpr95": 0.155,
+        "id_mean": 0.0283,
+        "id_p90": 0.0387,
+        "ood_mean": 0.3744,
+        "ood_p10": 0.0306,
+        "per_family_auroc": {
+          "broadband_noise": 0.9424,
+          "chirp_sweep": 0.973,
+          "clipped_static": 0.9536,
+          "tonal_siren": 0.9377
+        },
+        "mixed_selective_acc_50": 0.875,
+        "mixed_ood_leak_at_50": 0.125
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.8068,
+        "aupr": 0.7048,
+        "fpr95": 0.44,
+        "id_mean": 0.0416,
+        "id_p90": 0.1444,
+        "ood_mean": 0.1306,
+        "ood_p10": 0.0038
+      },
+      "ood_evidential": null,
+      "ood_evidential_unseen_vs_ood": null,
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_multimodal": [
+            0.3565,
+            0.401,
+            0.2425
+          ]
+        },
+        "loop_telemetry_id": {},
+        "routing_weights_unseen": {
+          "conv_multimodal": [
+            0.3803,
+            0.4044,
+            0.2154
+          ]
+        },
+        "loop_telemetry_unseen": {},
+        "routing_weights_ood": {
+          "conv_multimodal": [
+            0.3055,
+            0.3927,
+            0.3019
+          ]
+        },
+        "loop_telemetry_ood": {}
+      },
+      "sample_act_check": {
+        "id_abstain": null,
+        "id_vacuity": null,
+        "ood_abstain": null,
+        "ood_vacuity": null
+      },
+      "active_param_count": 326642,
+      "is_moe": false
+    },
+    {
+      "name": "sig_v3_multimodal_evidential",
+      "graph_file": "showcases/signal_classification/graphs/sig_v3_multimodal_evidential.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": true,
+      "is_evidential": true,
+      "param_count": 301683,
+      "onnx_size_kb": 1332.3,
+      "onnx_max_abs_diff": 1.526e-05,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 39,
+      "train_sec": 124.63,
+      "cpu_latency": {
+        "p50_ms": 0.8577,
+        "p95_ms": 1.5924
+      },
+      "val": {
+        "accuracy": 0.9914,
+        "macro_f1": 0.9914,
+        "top2_acc": 0.9943,
+        "ece": 0.1693,
+        "nll": 0.2091
+      },
+      "test_in_dist": {
+        "accuracy": 0.9975,
+        "macro_f1": 0.9975,
+        "top2_acc": 1.0,
+        "ece": 0.1731,
+        "nll": 0.1922
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.848,
+        "macro_f1": 0.8353,
+        "top2_acc": 0.902,
+        "ece": 0.0508,
+        "nll": 0.7069
+      },
+      "selective_acc_85_id": 0.9971,
+      "selective_acc_85_unseen": 0.8518,
+      "selective_acc_85_msp_id": 1.0,
+      "selective_acc_85_msp_unseen": 0.8729,
+      "ood_msp": {
+        "auroc": 0.9781,
+        "aupr": 0.9837,
+        "fpr95": 0.0375,
+        "id_mean": 0.1727,
+        "id_p90": 0.192,
+        "ood_mean": 0.5983,
+        "ood_p10": 0.2853,
+        "abstain_threshold": 0.2187,
+        "abstain_rate_id": 0.055,
+        "abstain_rate_ood": 0.95,
+        "per_family_auroc": {
+          "broadband_noise": 0.9176,
+          "chirp_sweep": 0.9978,
+          "clipped_static": 0.997,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.95,
+        "mixed_ood_leak_at_50": 0.05
+      },
+      "ood_entropy": {
+        "auroc": 0.9789,
+        "aupr": 0.9847,
+        "fpr95": 0.0475,
+        "id_mean": 0.8341,
+        "id_p90": 0.9112,
+        "ood_mean": 1.842,
+        "ood_p10": 1.2247,
+        "per_family_auroc": {
+          "broadband_noise": 0.9182,
+          "chirp_sweep": 0.9988,
+          "clipped_static": 0.9988,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.95,
+        "mixed_ood_leak_at_50": 0.05
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.9486,
+        "aupr": 0.9522,
+        "fpr95": 0.152,
+        "id_mean": 0.2019,
+        "id_p90": 0.2668,
+        "ood_mean": 0.5983,
+        "ood_p10": 0.2853
+      },
+      "ood_evidential": {
+        "auroc": 0.9767,
+        "aupr": 0.9827,
+        "fpr95": 0.2175,
+        "id_mean": 0.189,
+        "id_p90": 0.2077,
+        "ood_mean": 0.6248,
+        "ood_p10": 0.3035,
+        "abstain_threshold": 0.65,
+        "abstain_rate_id": 0.0,
+        "abstain_rate_ood": 0.4325,
+        "per_family_auroc": {
+          "broadband_noise": 0.9101,
+          "chirp_sweep": 0.9979,
+          "clipped_static": 0.9987,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.9325,
+        "mixed_ood_leak_at_50": 0.065,
+        "val95_threshold": 0.2427,
+        "val95_abstain_rate_id": 0.04,
+        "val95_abstain_rate_ood": 0.935,
+        "id_mean_evidence_sum": 43.497,
+        "ood_mean_evidence_sum": 10.264
+      },
+      "ood_evidential_unseen_vs_ood": {
+        "auroc": 0.9578,
+        "aupr": 0.9685,
+        "fpr95": 0.516,
+        "id_mean": 0.2033,
+        "id_p90": 0.2428,
+        "ood_mean": 0.6248,
+        "ood_p10": 0.3035
+      },
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_multimodal_looped": [
+            0.504,
+            0.3928,
+            0.1032
+          ]
+        },
+        "loop_telemetry_id": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.8827,
+            "std_steps": 0.0655,
+            "halt_probs": [
+              0.4225,
+              0.2722,
+              0.3052
+            ]
+          }
+        },
+        "routing_weights_unseen": {
+          "conv_multimodal_looped": [
+            0.5021,
+            0.4318,
+            0.0661
+          ]
+        },
+        "loop_telemetry_unseen": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.8769,
+            "std_steps": 0.0782,
+            "halt_probs": [
+              0.4223,
+              0.2785,
+              0.2992
+            ]
+          }
+        },
+        "routing_weights_ood": {
+          "conv_multimodal_looped": [
+            0.4535,
+            0.1864,
+            0.3601
+          ]
+        },
+        "loop_telemetry_ood": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.9425,
+            "std_steps": 0.1207,
+            "halt_probs": [
+              0.3865,
+              0.2846,
+              0.3289
+            ]
+          }
+        }
+      },
+      "sample_act_check": {
+        "id_abstain": false,
+        "id_vacuity": 0.17882,
+        "ood_abstain": false,
+        "ood_vacuity": 0.32662
+      },
+      "active_param_count": 301683,
+      "is_moe": false
+    },
+    {
+      "name": "sig_v3_multimodal_moe_evidential",
+      "graph_file": "showcases/signal_classification/graphs/sig_v3_multimodal_moe_evidential.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": true,
+      "is_evidential": true,
+      "is_moe": true,
+      "param_count": 607671,
+      "active_param_count": 497079,
+      "onnx_size_kb": 2537.1,
+      "onnx_max_abs_diff": 6e-07,
+      "onnx_raw_max_abs_diff": 0.00010109,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 35,
+      "train_sec": 234.7,
+      "cpu_latency": {
+        "p50_ms": 1.1088,
+        "p95_ms": 1.9999
+      },
+      "val": {
+        "accuracy": 0.9886,
+        "macro_f1": 0.9886,
+        "top2_acc": 0.9914,
+        "ece": 0.1726,
+        "nll": 0.2426
+      },
+      "test_in_dist": {
+        "accuracy": 0.99,
+        "macro_f1": 0.99,
+        "top2_acc": 1.0,
+        "ece": 0.1787,
+        "nll": 0.2228
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.892,
+        "macro_f1": 0.864,
+        "top2_acc": 0.912,
+        "ece": 0.0954,
+        "nll": 0.5954
+      },
+      "selective_acc_85_id": 0.9912,
+      "selective_acc_85_unseen": 0.9035,
+      "selective_acc_85_msp_id": 1.0,
+      "selective_acc_85_msp_unseen": 0.9035,
+      "ood_msp": {
+        "auroc": 0.9522,
+        "aupr": 0.971,
+        "fpr95": 0.2625,
+        "id_mean": 0.1846,
+        "id_p90": 0.2215,
+        "ood_mean": 0.5756,
+        "ood_p10": 0.2867,
+        "abstain_threshold": 0.2334,
+        "abstain_rate_id": 0.045,
+        "abstain_rate_ood": 0.9375,
+        "per_family_auroc": {
+          "broadband_noise": 0.8202,
+          "chirp_sweep": 0.993,
+          "clipped_static": 0.9959,
+          "tonal_siren": 0.9997
+        },
+        "mixed_selective_acc_50": 0.94,
+        "mixed_ood_leak_at_50": 0.0575
+      },
+      "ood_entropy": {
+        "auroc": 0.9534,
+        "aupr": 0.9728,
+        "fpr95": 0.265,
+        "id_mean": 0.878,
+        "id_p90": 1.0153,
+        "ood_mean": 1.8159,
+        "ood_p10": 1.2291,
+        "per_family_auroc": {
+          "broadband_noise": 0.8216,
+          "chirp_sweep": 0.9946,
+          "clipped_static": 0.9972,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.94,
+        "mixed_ood_leak_at_50": 0.0575
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.9432,
+        "aupr": 0.9601,
+        "fpr95": 0.444,
+        "id_mean": 0.197,
+        "id_p90": 0.2312,
+        "ood_mean": 0.5756,
+        "ood_p10": 0.2867
+      },
+      "ood_evidential": {
+        "auroc": 0.9516,
+        "aupr": 0.9726,
+        "fpr95": 0.565,
+        "id_mean": 0.2022,
+        "id_p90": 0.2451,
+        "ood_mean": 0.6315,
+        "ood_p10": 0.3168,
+        "abstain_threshold": 0.65,
+        "abstain_rate_id": 0.0,
+        "abstain_rate_ood": 0.4375,
+        "per_family_auroc": {
+          "broadband_noise": 0.8122,
+          "chirp_sweep": 0.9957,
+          "clipped_static": 0.9986,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.935,
+        "mixed_ood_leak_at_50": 0.0575,
+        "val95_threshold": 0.2562,
+        "val95_abstain_rate_id": 0.04,
+        "val95_abstain_rate_ood": 0.935,
+        "id_mean_evidence_sum": 40.279,
+        "ood_mean_evidence_sum": 10.0
+      },
+      "ood_evidential_unseen_vs_ood": {
+        "auroc": 0.9436,
+        "aupr": 0.9639,
+        "fpr95": 0.738,
+        "id_mean": 0.2147,
+        "id_p90": 0.2524,
+        "ood_mean": 0.6315,
+        "ood_p10": 0.3168
+      },
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_multimodal": [
+            0.4263,
+            0.3985,
+            0.1752
+          ]
+        },
+        "loop_telemetry_id": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.4339,
+            "std_steps": 0.0602,
+            "halt_probs": [
+              0.5661,
+              0.4339
+            ]
+          }
+        },
+        "moe_telemetry_id": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 314501,
+            "active_params": 203909,
+            "expert_usage": [
+              0.3356,
+              0.2286,
+              0.2025,
+              0.2332
+            ]
+          }
+        },
+        "routing_weights_unseen": {
+          "conv_multimodal": [
+            0.4553,
+            0.4027,
+            0.142
+          ]
+        },
+        "loop_telemetry_unseen": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.4217,
+            "std_steps": 0.0737,
+            "halt_probs": [
+              0.5783,
+              0.4217
+            ]
+          }
+        },
+        "moe_telemetry_unseen": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 314501,
+            "active_params": 203909,
+            "expert_usage": [
+              0.3065,
+              0.2633,
+              0.2037,
+              0.2265
+            ]
+          }
+        },
+        "routing_weights_ood": {
+          "conv_multimodal": [
+            0.3148,
+            0.3542,
+            0.3311
+          ]
+        },
+        "loop_telemetry_ood": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.3398,
+            "std_steps": 0.085,
+            "halt_probs": [
+              0.6602,
+              0.3398
+            ]
+          }
+        },
+        "moe_telemetry_ood": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 314501,
+            "active_params": 203909,
+            "expert_usage": [
+              0.5619,
+              0.025,
+              0.1296,
+              0.2836
+            ]
+          }
+        }
+      },
+      "sample_act_check": {
+        "id_abstain": false,
+        "id_vacuity": 0.24261,
+        "ood_abstain": false,
+        "ood_vacuity": 0.31344
+      }
+    }
+  ],
+  "scaling_probe_moe": {
+    "family": "Sparse MoE Multi-Expert Looped Evidential (4E / Top-2 soft_topk, ×2R)",
+    "n_train": 1750,
+    "rungs": [
+      {
+        "rung": "S",
+        "name": "sig_v3_multimodal_moe_evidential_s",
+        "param_count": 150637,
+        "active_param_count": 122989,
+        "params_per_train_sample": 86.1,
+        "active_params_per_train_sample": 70.3,
+        "test_id_acc": 0.99,
+        "test_id_f1": 0.99,
+        "test_id_ece": 0.2103,
+        "test_unseen_acc": 0.856,
+        "test_unseen_f1": 0.8418,
+        "ood_evid_auroc": 0.9566,
+        "selective_acc_85_id": 0.9941,
+        "selective_acc_85_unseen": 0.8494,
+        "cpu_p50_ms": 0.5413,
+        "cpu_p95_ms": 0.7646,
+        "onnx_size_kb": 746.0,
+        "train_sec": 149.71
+      },
+      {
+        "rung": "M",
+        "name": "sig_v3_multimodal_moe_evidential",
+        "param_count": 607671,
+        "active_param_count": 497079,
+        "params_per_train_sample": 347.2,
+        "active_params_per_train_sample": 284.0,
+        "test_id_acc": 0.99,
+        "test_id_f1": 0.99,
+        "test_id_ece": 0.1787,
+        "test_unseen_acc": 0.892,
+        "test_unseen_f1": 0.864,
+        "ood_evid_auroc": 0.9516,
+        "selective_acc_85_id": 0.9912,
+        "selective_acc_85_unseen": 0.9035,
+        "cpu_p50_ms": 1.1088,
+        "cpu_p95_ms": 1.9999,
+        "onnx_size_kb": 2537.1,
+        "train_sec": 234.7,
+        "delta_id_acc_pp": 0.0,
+        "delta_unseen_acc_pp": 3.6,
+        "delta_ood_auroc_pp": -0.5,
+        "marginal_id_acc_pp_per_100k": 0.0,
+        "marginal_unseen_acc_pp_per_100k": 0.788,
+        "latency_ratio_vs_prev": 2.05
+      },
+      {
+        "rung": "L",
+        "name": "sig_v3_multimodal_moe_evidential_l",
+        "param_count": 1351927,
+        "active_param_count": 1103095,
+        "params_per_train_sample": 772.5,
+        "active_params_per_train_sample": 630.3,
+        "test_id_acc": 0.9925,
+        "test_id_f1": 0.9925,
+        "test_id_ece": 0.1973,
+        "test_unseen_acc": 0.892,
+        "test_unseen_f1": 0.8879,
+        "ood_evid_auroc": 0.9586,
+        "selective_acc_85_id": 0.9912,
+        "selective_acc_85_unseen": 0.9012,
+        "cpu_p50_ms": 2.299,
+        "cpu_p95_ms": 3.7244,
+        "onnx_size_kb": 5444.5,
+        "train_sec": 329.29,
+        "delta_id_acc_pp": 0.25,
+        "delta_unseen_acc_pp": 0.0,
+        "delta_ood_auroc_pp": 0.7,
+        "marginal_id_acc_pp_per_100k": 0.034,
+        "marginal_unseen_acc_pp_per_100k": 0.0,
+        "latency_ratio_vs_prev": 2.07
+      }
+    ],
+    "best_quality_rung": "L",
+    "recommended_knee_rung": "M"
+  },
+  "scaling_probe_dense": {
+    "family": "Dense Multimodal Looped Evidential (×3R)",
+    "n_train": 1750,
+    "rungs": [
+      {
+        "rung": "S",
+        "name": "sig_v3_multimodal_evidential_s",
+        "param_count": 73545,
+        "active_param_count": 73545,
+        "params_per_train_sample": 42.0,
+        "active_params_per_train_sample": 42.0,
+        "test_id_acc": 0.99,
+        "test_id_f1": 0.9899,
+        "test_id_ece": 0.2003,
+        "test_unseen_acc": 0.89,
+        "test_unseen_f1": 0.8675,
+        "ood_evid_auroc": 0.974,
+        "selective_acc_85_id": 0.9912,
+        "selective_acc_85_unseen": 0.8776,
+        "cpu_p50_ms": 0.4501,
+        "cpu_p95_ms": 0.8333,
+        "onnx_size_kb": 435.3,
+        "train_sec": 79.52
+      },
+      {
+        "rung": "M",
+        "name": "sig_v3_multimodal_evidential",
+        "param_count": 301683,
+        "active_param_count": 301683,
+        "params_per_train_sample": 172.4,
+        "active_params_per_train_sample": 172.4,
+        "test_id_acc": 0.9975,
+        "test_id_f1": 0.9975,
+        "test_id_ece": 0.1731,
+        "test_unseen_acc": 0.848,
+        "test_unseen_f1": 0.8353,
+        "ood_evid_auroc": 0.9767,
+        "selective_acc_85_id": 0.9971,
+        "selective_acc_85_unseen": 0.8518,
+        "cpu_p50_ms": 0.8577,
+        "cpu_p95_ms": 1.5924,
+        "onnx_size_kb": 1332.3,
+        "train_sec": 124.63,
+        "delta_id_acc_pp": 0.75,
+        "delta_unseen_acc_pp": -4.2,
+        "delta_ood_auroc_pp": 0.27,
+        "marginal_id_acc_pp_per_100k": 0.329,
+        "marginal_unseen_acc_pp_per_100k": -1.841,
+        "latency_ratio_vs_prev": 1.91
+      },
+      {
+        "rung": "L",
+        "name": "sig_v3_multimodal_evidential_l",
+        "param_count": 1170959,
+        "active_param_count": 1170959,
+        "params_per_train_sample": 669.1,
+        "active_params_per_train_sample": 669.1,
+        "test_id_acc": 1.0,
+        "test_id_f1": 1.0,
+        "test_id_ece": 0.1669,
+        "test_unseen_acc": 0.88,
+        "test_unseen_f1": 0.8555,
+        "ood_evid_auroc": 0.9711,
+        "selective_acc_85_id": 1.0,
+        "selective_acc_85_unseen": 0.8847,
+        "cpu_p50_ms": 1.3479,
+        "cpu_p95_ms": 2.2255,
+        "onnx_size_kb": 4728.4,
+        "train_sec": 261.01,
+        "delta_id_acc_pp": 0.25,
+        "delta_unseen_acc_pp": 3.2,
+        "delta_ood_auroc_pp": -0.56,
+        "marginal_id_acc_pp_per_100k": 0.029,
+        "marginal_unseen_acc_pp_per_100k": 0.368,
+        "latency_ratio_vs_prev": 1.57
+      }
+    ],
+    "best_quality_rung": "S",
+    "recommended_knee_rung": "S"
+  },
+  "scaling_models_detail_moe": [
+    {
+      "name": "sig_v3_multimodal_moe_evidential_s",
+      "graph_file": "showcases/signal_classification/graphs/scaling/sig_v3_multimodal_moe_evidential_s.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": true,
+      "is_evidential": true,
+      "is_moe": true,
+      "param_count": 150637,
+      "active_param_count": 122989,
+      "onnx_size_kb": 746.0,
+      "onnx_max_abs_diff": 1.8e-07,
+      "onnx_raw_max_abs_diff": 1.144e-05,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 43,
+      "train_sec": 149.71,
+      "cpu_latency": {
+        "p50_ms": 0.5413,
+        "p95_ms": 0.7646
+      },
+      "val": {
+        "accuracy": 0.9943,
+        "macro_f1": 0.9943,
+        "top2_acc": 0.9943,
+        "ece": 0.2136,
+        "nll": 0.2715
+      },
+      "test_in_dist": {
+        "accuracy": 0.99,
+        "macro_f1": 0.99,
+        "top2_acc": 0.9975,
+        "ece": 0.2103,
+        "nll": 0.2853
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.856,
+        "macro_f1": 0.8418,
+        "top2_acc": 0.878,
+        "ece": 0.0993,
+        "nll": 0.7399
+      },
+      "selective_acc_85_id": 0.9941,
+      "selective_acc_85_unseen": 0.8494,
+      "selective_acc_85_msp_id": 0.9941,
+      "selective_acc_85_msp_unseen": 0.8518,
+      "ood_msp": {
+        "auroc": 0.9621,
+        "aupr": 0.9643,
+        "fpr95": 0.16,
+        "id_mean": 0.2203,
+        "id_p90": 0.3828,
+        "ood_mean": 0.5918,
+        "ood_p10": 0.3049,
+        "abstain_threshold": 0.3876,
+        "abstain_rate_id": 0.045,
+        "abstain_rate_ood": 0.76,
+        "per_family_auroc": {
+          "broadband_noise": 0.9062,
+          "chirp_sweep": 0.9737,
+          "clipped_static": 0.9694,
+          "tonal_siren": 0.9993
+        },
+        "mixed_selective_acc_50": 0.8825,
+        "mixed_ood_leak_at_50": 0.1075
+      },
+      "ood_entropy": {
+        "auroc": 0.962,
+        "aupr": 0.9647,
+        "fpr95": 0.16,
+        "id_mean": 0.9999,
+        "id_p90": 1.5065,
+        "ood_mean": 1.8471,
+        "ood_p10": 1.2828,
+        "per_family_auroc": {
+          "broadband_noise": 0.9057,
+          "chirp_sweep": 0.9734,
+          "clipped_static": 0.9689,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.8825,
+        "mixed_ood_leak_at_50": 0.1075
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.943,
+        "aupr": 0.9409,
+        "fpr95": 0.356,
+        "id_mean": 0.2388,
+        "id_p90": 0.3545,
+        "ood_mean": 0.5918,
+        "ood_p10": 0.3049
+      },
+      "ood_evidential": {
+        "auroc": 0.9566,
+        "aupr": 0.9591,
+        "fpr95": 0.1925,
+        "id_mean": 0.2422,
+        "id_p90": 0.3919,
+        "ood_mean": 0.6332,
+        "ood_p10": 0.327,
+        "abstain_threshold": 0.65,
+        "abstain_rate_id": 0.0,
+        "abstain_rate_ood": 0.42,
+        "per_family_auroc": {
+          "broadband_noise": 0.8951,
+          "chirp_sweep": 0.9689,
+          "clipped_static": 0.9623,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.88,
+        "mixed_ood_leak_at_50": 0.11,
+        "val95_threshold": 0.4299,
+        "val95_abstain_rate_id": 0.04,
+        "val95_abstain_rate_ood": 0.71,
+        "id_mean_evidence_sum": 33.386,
+        "ood_mean_evidence_sum": 9.231
+      },
+      "ood_evidential_unseen_vs_ood": {
+        "auroc": 0.9445,
+        "aupr": 0.9469,
+        "fpr95": 0.432,
+        "id_mean": 0.2542,
+        "id_p90": 0.3473,
+        "ood_mean": 0.6332,
+        "ood_p10": 0.327
+      },
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_multimodal": [
+            0.4012,
+            0.3971,
+            0.2018
+          ]
+        },
+        "loop_telemetry_id": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.3854,
+            "std_steps": 0.0325,
+            "halt_probs": [
+              0.6146,
+              0.3854
+            ]
+          }
+        },
+        "moe_telemetry_id": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 79301,
+            "active_params": 51653,
+            "expert_usage": [
+              0.2104,
+              0.2006,
+              0.3007,
+              0.2882
+            ]
+          }
+        },
+        "routing_weights_unseen": {
+          "conv_multimodal": [
+            0.3999,
+            0.3979,
+            0.2022
+          ]
+        },
+        "loop_telemetry_unseen": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.3772,
+            "std_steps": 0.0537,
+            "halt_probs": [
+              0.6228,
+              0.3772
+            ]
+          }
+        },
+        "moe_telemetry_unseen": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 79301,
+            "active_params": 51653,
+            "expert_usage": [
+              0.2798,
+              0.1078,
+              0.3489,
+              0.2635
+            ]
+          }
+        },
+        "routing_weights_ood": {
+          "conv_multimodal": [
+            0.3556,
+            0.4332,
+            0.2113
+          ]
+        },
+        "loop_telemetry_ood": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.3114,
+            "std_steps": 0.0525,
+            "halt_probs": [
+              0.6886,
+              0.3114
+            ]
+          }
+        },
+        "moe_telemetry_ood": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 79301,
+            "active_params": 51653,
+            "expert_usage": [
+              0.0334,
+              0.3275,
+              0.1335,
+              0.5056
+            ]
+          }
+        }
+      },
+      "sample_act_check": {
+        "id_abstain": false,
+        "id_vacuity": 0.21076,
+        "ood_abstain": false,
+        "ood_vacuity": 0.34167
+      }
+    },
+    {
+      "name": "sig_v3_multimodal_moe_evidential",
+      "graph_file": "showcases/signal_classification/graphs/sig_v3_multimodal_moe_evidential.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": true,
+      "is_evidential": true,
+      "is_moe": true,
+      "param_count": 607671,
+      "active_param_count": 497079,
+      "onnx_size_kb": 2537.1,
+      "onnx_max_abs_diff": 6e-07,
+      "onnx_raw_max_abs_diff": 0.00010109,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 35,
+      "train_sec": 234.7,
+      "cpu_latency": {
+        "p50_ms": 1.1088,
+        "p95_ms": 1.9999
+      },
+      "val": {
+        "accuracy": 0.9886,
+        "macro_f1": 0.9886,
+        "top2_acc": 0.9914,
+        "ece": 0.1726,
+        "nll": 0.2426
+      },
+      "test_in_dist": {
+        "accuracy": 0.99,
+        "macro_f1": 0.99,
+        "top2_acc": 1.0,
+        "ece": 0.1787,
+        "nll": 0.2228
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.892,
+        "macro_f1": 0.864,
+        "top2_acc": 0.912,
+        "ece": 0.0954,
+        "nll": 0.5954
+      },
+      "selective_acc_85_id": 0.9912,
+      "selective_acc_85_unseen": 0.9035,
+      "selective_acc_85_msp_id": 1.0,
+      "selective_acc_85_msp_unseen": 0.9035,
+      "ood_msp": {
+        "auroc": 0.9522,
+        "aupr": 0.971,
+        "fpr95": 0.2625,
+        "id_mean": 0.1846,
+        "id_p90": 0.2215,
+        "ood_mean": 0.5756,
+        "ood_p10": 0.2867,
+        "abstain_threshold": 0.2334,
+        "abstain_rate_id": 0.045,
+        "abstain_rate_ood": 0.9375,
+        "per_family_auroc": {
+          "broadband_noise": 0.8202,
+          "chirp_sweep": 0.993,
+          "clipped_static": 0.9959,
+          "tonal_siren": 0.9997
+        },
+        "mixed_selective_acc_50": 0.94,
+        "mixed_ood_leak_at_50": 0.0575
+      },
+      "ood_entropy": {
+        "auroc": 0.9534,
+        "aupr": 0.9728,
+        "fpr95": 0.265,
+        "id_mean": 0.878,
+        "id_p90": 1.0153,
+        "ood_mean": 1.8159,
+        "ood_p10": 1.2291,
+        "per_family_auroc": {
+          "broadband_noise": 0.8216,
+          "chirp_sweep": 0.9946,
+          "clipped_static": 0.9972,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.94,
+        "mixed_ood_leak_at_50": 0.0575
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.9432,
+        "aupr": 0.9601,
+        "fpr95": 0.444,
+        "id_mean": 0.197,
+        "id_p90": 0.2312,
+        "ood_mean": 0.5756,
+        "ood_p10": 0.2867
+      },
+      "ood_evidential": {
+        "auroc": 0.9516,
+        "aupr": 0.9726,
+        "fpr95": 0.565,
+        "id_mean": 0.2022,
+        "id_p90": 0.2451,
+        "ood_mean": 0.6315,
+        "ood_p10": 0.3168,
+        "abstain_threshold": 0.65,
+        "abstain_rate_id": 0.0,
+        "abstain_rate_ood": 0.4375,
+        "per_family_auroc": {
+          "broadband_noise": 0.8122,
+          "chirp_sweep": 0.9957,
+          "clipped_static": 0.9986,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.935,
+        "mixed_ood_leak_at_50": 0.0575,
+        "val95_threshold": 0.2562,
+        "val95_abstain_rate_id": 0.04,
+        "val95_abstain_rate_ood": 0.935,
+        "id_mean_evidence_sum": 40.279,
+        "ood_mean_evidence_sum": 10.0
+      },
+      "ood_evidential_unseen_vs_ood": {
+        "auroc": 0.9436,
+        "aupr": 0.9639,
+        "fpr95": 0.738,
+        "id_mean": 0.2147,
+        "id_p90": 0.2524,
+        "ood_mean": 0.6315,
+        "ood_p10": 0.3168
+      },
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_multimodal": [
+            0.4263,
+            0.3985,
+            0.1752
+          ]
+        },
+        "loop_telemetry_id": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.4339,
+            "std_steps": 0.0602,
+            "halt_probs": [
+              0.5661,
+              0.4339
+            ]
+          }
+        },
+        "moe_telemetry_id": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 314501,
+            "active_params": 203909,
+            "expert_usage": [
+              0.3356,
+              0.2286,
+              0.2025,
+              0.2332
+            ]
+          }
+        },
+        "routing_weights_unseen": {
+          "conv_multimodal": [
+            0.4553,
+            0.4027,
+            0.142
+          ]
+        },
+        "loop_telemetry_unseen": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.4217,
+            "std_steps": 0.0737,
+            "halt_probs": [
+              0.5783,
+              0.4217
+            ]
+          }
+        },
+        "moe_telemetry_unseen": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 314501,
+            "active_params": 203909,
+            "expert_usage": [
+              0.3065,
+              0.2633,
+              0.2037,
+              0.2265
+            ]
+          }
+        },
+        "routing_weights_ood": {
+          "conv_multimodal": [
+            0.3148,
+            0.3542,
+            0.3311
+          ]
+        },
+        "loop_telemetry_ood": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.3398,
+            "std_steps": 0.085,
+            "halt_probs": [
+              0.6602,
+              0.3398
+            ]
+          }
+        },
+        "moe_telemetry_ood": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 314501,
+            "active_params": 203909,
+            "expert_usage": [
+              0.5619,
+              0.025,
+              0.1296,
+              0.2836
+            ]
+          }
+        }
+      },
+      "sample_act_check": {
+        "id_abstain": false,
+        "id_vacuity": 0.24261,
+        "ood_abstain": false,
+        "ood_vacuity": 0.31344
+      }
+    },
+    {
+      "name": "sig_v3_multimodal_moe_evidential_l",
+      "graph_file": "showcases/signal_classification/graphs/scaling/sig_v3_multimodal_moe_evidential_l.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": true,
+      "is_evidential": true,
+      "is_moe": true,
+      "param_count": 1351927,
+      "active_param_count": 1103095,
+      "onnx_size_kb": 5444.5,
+      "onnx_max_abs_diff": 1.8e-07,
+      "onnx_raw_max_abs_diff": 1.144e-05,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 40,
+      "train_sec": 329.29,
+      "cpu_latency": {
+        "p50_ms": 2.299,
+        "p95_ms": 3.7244
+      },
+      "val": {
+        "accuracy": 0.9857,
+        "macro_f1": 0.9857,
+        "top2_acc": 0.9943,
+        "ece": 0.1898,
+        "nll": 0.2708
+      },
+      "test_in_dist": {
+        "accuracy": 0.9925,
+        "macro_f1": 0.9925,
+        "top2_acc": 0.995,
+        "ece": 0.1973,
+        "nll": 0.248
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.892,
+        "macro_f1": 0.8879,
+        "top2_acc": 0.93,
+        "ece": 0.1265,
+        "nll": 0.563
+      },
+      "selective_acc_85_id": 0.9912,
+      "selective_acc_85_unseen": 0.9012,
+      "selective_acc_85_msp_id": 0.9941,
+      "selective_acc_85_msp_unseen": 0.9153,
+      "ood_msp": {
+        "auroc": 0.9586,
+        "aupr": 0.9731,
+        "fpr95": 0.5875,
+        "id_mean": 0.202,
+        "id_p90": 0.2334,
+        "ood_mean": 0.5961,
+        "ood_p10": 0.3121,
+        "abstain_threshold": 0.2425,
+        "abstain_rate_id": 0.04,
+        "abstain_rate_ood": 0.925,
+        "per_family_auroc": {
+          "broadband_noise": 0.8455,
+          "chirp_sweep": 0.9907,
+          "clipped_static": 0.9984,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.9225,
+        "mixed_ood_leak_at_50": 0.0725
+      },
+      "ood_entropy": {
+        "auroc": 0.9589,
+        "aupr": 0.9735,
+        "fpr95": 0.5875,
+        "id_mean": 0.9442,
+        "id_p90": 1.0563,
+        "ood_mean": 1.854,
+        "ood_p10": 1.3066,
+        "per_family_auroc": {
+          "broadband_noise": 0.8457,
+          "chirp_sweep": 0.9911,
+          "clipped_static": 0.9988,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.9225,
+        "mixed_ood_leak_at_50": 0.0725
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.935,
+        "aupr": 0.9486,
+        "fpr95": 0.788,
+        "id_mean": 0.224,
+        "id_p90": 0.2698,
+        "ood_mean": 0.5961,
+        "ood_p10": 0.3121
+      },
+      "ood_evidential": {
+        "auroc": 0.9586,
+        "aupr": 0.9735,
+        "fpr95": 0.585,
+        "id_mean": 0.2226,
+        "id_p90": 0.2585,
+        "ood_mean": 0.6373,
+        "ood_p10": 0.3429,
+        "abstain_threshold": 0.65,
+        "abstain_rate_id": 0.0,
+        "abstain_rate_ood": 0.4375,
+        "per_family_auroc": {
+          "broadband_noise": 0.8431,
+          "chirp_sweep": 0.9916,
+          "clipped_static": 0.9995,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.92,
+        "mixed_ood_leak_at_50": 0.0725,
+        "val95_threshold": 0.2637,
+        "val95_abstain_rate_id": 0.04,
+        "val95_abstain_rate_ood": 0.9275,
+        "id_mean_evidence_sum": 35.453,
+        "ood_mean_evidence_sum": 9.325
+      },
+      "ood_evidential_unseen_vs_ood": {
+        "auroc": 0.9435,
+        "aupr": 0.9612,
+        "fpr95": 0.784,
+        "id_mean": 0.2376,
+        "id_p90": 0.2754,
+        "ood_mean": 0.6373,
+        "ood_p10": 0.3429
+      },
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_multimodal": [
+            0.3684,
+            0.4101,
+            0.2214
+          ]
+        },
+        "loop_telemetry_id": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.3948,
+            "std_steps": 0.0282,
+            "halt_probs": [
+              0.6052,
+              0.3948
+            ]
+          }
+        },
+        "moe_telemetry_id": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 705605,
+            "active_params": 456773,
+            "expert_usage": [
+              0.2711,
+              0.2238,
+              0.2099,
+              0.2952
+            ]
+          }
+        },
+        "routing_weights_unseen": {
+          "conv_multimodal": [
+            0.3711,
+            0.4063,
+            0.2226
+          ]
+        },
+        "loop_telemetry_unseen": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.3694,
+            "std_steps": 0.0589,
+            "halt_probs": [
+              0.6306,
+              0.3694
+            ]
+          }
+        },
+        "moe_telemetry_unseen": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 705605,
+            "active_params": 456773,
+            "expert_usage": [
+              0.2652,
+              0.2286,
+              0.2461,
+              0.26
+            ]
+          }
+        },
+        "routing_weights_ood": {
+          "conv_multimodal": [
+            0.3184,
+            0.352,
+            0.3296
+          ]
+        },
+        "loop_telemetry_ood": {
+          "moe_core": {
+            "max_steps": 2,
+            "adaptive": true,
+            "mean_steps": 1.2971,
+            "std_steps": 0.0899,
+            "halt_probs": [
+              0.7029,
+              0.2971
+            ]
+          }
+        },
+        "moe_telemetry_ood": {
+          "moe_core": {
+            "routing_mode": "soft_topk",
+            "num_experts": 4,
+            "top_k": 2,
+            "num_domains": 1,
+            "total_params": 705605,
+            "active_params": 456773,
+            "expert_usage": [
+              0.3932,
+              0.1288,
+              0.0427,
+              0.4353
+            ]
+          }
+        }
+      },
+      "sample_act_check": {
+        "id_abstain": false,
+        "id_vacuity": 0.20349,
+        "ood_abstain": false,
+        "ood_vacuity": 0.37829
+      }
+    }
+  ],
+  "scaling_models_detail_dense": [
+    {
+      "name": "sig_v3_multimodal_evidential_s",
+      "graph_file": "showcases/signal_classification/graphs/scaling/sig_v3_multimodal_evidential_s.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": true,
+      "is_evidential": true,
+      "param_count": 73545,
+      "onnx_size_kb": 435.3,
+      "onnx_max_abs_diff": 1.144e-05,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 52,
+      "train_sec": 79.52,
+      "cpu_latency": {
+        "p50_ms": 0.4501,
+        "p95_ms": 0.8333
+      },
+      "val": {
+        "accuracy": 0.9943,
+        "macro_f1": 0.9943,
+        "top2_acc": 0.9971,
+        "ece": 0.2035,
+        "nll": 0.2577
+      },
+      "test_in_dist": {
+        "accuracy": 0.99,
+        "macro_f1": 0.9899,
+        "top2_acc": 0.99,
+        "ece": 0.2003,
+        "nll": 0.2708
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.89,
+        "macro_f1": 0.8675,
+        "top2_acc": 0.908,
+        "ece": 0.1175,
+        "nll": 0.6202
+      },
+      "selective_acc_85_id": 0.9912,
+      "selective_acc_85_unseen": 0.8776,
+      "selective_acc_85_msp_id": 0.9912,
+      "selective_acc_85_msp_unseen": 0.8918,
+      "ood_msp": {
+        "auroc": 0.9816,
+        "aupr": 0.9814,
+        "fpr95": 0.105,
+        "id_mean": 0.2085,
+        "id_p90": 0.334,
+        "ood_mean": 0.6229,
+        "ood_p10": 0.3534,
+        "abstain_threshold": 0.3758,
+        "abstain_rate_id": 0.06,
+        "abstain_rate_ood": 0.8525,
+        "per_family_auroc": {
+          "broadband_noise": 0.9632,
+          "chirp_sweep": 0.9851,
+          "clipped_static": 0.9782,
+          "tonal_siren": 0.9998
+        },
+        "mixed_selective_acc_50": 0.9025,
+        "mixed_ood_leak_at_50": 0.09
+      },
+      "ood_entropy": {
+        "auroc": 0.9816,
+        "aupr": 0.9818,
+        "fpr95": 0.105,
+        "id_mean": 0.9576,
+        "id_p90": 1.3709,
+        "ood_mean": 1.9065,
+        "ood_p10": 1.4202,
+        "per_family_auroc": {
+          "broadband_noise": 0.9635,
+          "chirp_sweep": 0.985,
+          "clipped_static": 0.9779,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.9025,
+        "mixed_ood_leak_at_50": 0.09
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.9735,
+        "aupr": 0.9682,
+        "fpr95": 0.124,
+        "id_mean": 0.2275,
+        "id_p90": 0.3479,
+        "ood_mean": 0.6229,
+        "ood_p10": 0.3534
+      },
+      "ood_evidential": {
+        "auroc": 0.974,
+        "aupr": 0.9733,
+        "fpr95": 0.1025,
+        "id_mean": 0.2298,
+        "id_p90": 0.3691,
+        "ood_mean": 0.6516,
+        "ood_p10": 0.3596,
+        "abstain_threshold": 0.65,
+        "abstain_rate_id": 0.0,
+        "abstain_rate_ood": 0.4475,
+        "per_family_auroc": {
+          "broadband_noise": 0.9467,
+          "chirp_sweep": 0.9782,
+          "clipped_static": 0.971,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.8875,
+        "mixed_ood_leak_at_50": 0.1025,
+        "val95_threshold": 0.4125,
+        "val95_abstain_rate_id": 0.0575,
+        "val95_abstain_rate_ood": 0.77,
+        "id_mean_evidence_sum": 36.041,
+        "ood_mean_evidence_sum": 7.995
+      },
+      "ood_evidential_unseen_vs_ood": {
+        "auroc": 0.9749,
+        "aupr": 0.9691,
+        "fpr95": 0.094,
+        "id_mean": 0.2406,
+        "id_p90": 0.3233,
+        "ood_mean": 0.6516,
+        "ood_p10": 0.3596
+      },
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_multimodal_looped": [
+            0.6181,
+            0.3112,
+            0.0707
+          ]
+        },
+        "loop_telemetry_id": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.9706,
+            "std_steps": 0.0593,
+            "halt_probs": [
+              0.3875,
+              0.2544,
+              0.3581
+            ]
+          }
+        },
+        "routing_weights_unseen": {
+          "conv_multimodal_looped": [
+            0.6447,
+            0.3074,
+            0.0479
+          ]
+        },
+        "loop_telemetry_unseen": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.9731,
+            "std_steps": 0.0631,
+            "halt_probs": [
+              0.3852,
+              0.2566,
+              0.3583
+            ]
+          }
+        },
+        "routing_weights_ood": {
+          "conv_multimodal_looped": [
+            0.9015,
+            0.0627,
+            0.0359
+          ]
+        },
+        "loop_telemetry_ood": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 2.0808,
+            "std_steps": 0.0646,
+            "halt_probs": [
+              0.3312,
+              0.2568,
+              0.412
+            ]
+          }
+        }
+      },
+      "sample_act_check": {
+        "id_abstain": false,
+        "id_vacuity": 0.19833,
+        "ood_abstain": false,
+        "ood_vacuity": 0.35063
+      },
+      "active_param_count": 73545,
+      "is_moe": false
+    },
+    {
+      "name": "sig_v3_multimodal_evidential",
+      "graph_file": "showcases/signal_classification/graphs/sig_v3_multimodal_evidential.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": true,
+      "is_evidential": true,
+      "param_count": 301683,
+      "onnx_size_kb": 1332.3,
+      "onnx_max_abs_diff": 1.526e-05,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 39,
+      "train_sec": 124.63,
+      "cpu_latency": {
+        "p50_ms": 0.8577,
+        "p95_ms": 1.5924
+      },
+      "val": {
+        "accuracy": 0.9914,
+        "macro_f1": 0.9914,
+        "top2_acc": 0.9943,
+        "ece": 0.1693,
+        "nll": 0.2091
+      },
+      "test_in_dist": {
+        "accuracy": 0.9975,
+        "macro_f1": 0.9975,
+        "top2_acc": 1.0,
+        "ece": 0.1731,
+        "nll": 0.1922
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.848,
+        "macro_f1": 0.8353,
+        "top2_acc": 0.902,
+        "ece": 0.0508,
+        "nll": 0.7069
+      },
+      "selective_acc_85_id": 0.9971,
+      "selective_acc_85_unseen": 0.8518,
+      "selective_acc_85_msp_id": 1.0,
+      "selective_acc_85_msp_unseen": 0.8729,
+      "ood_msp": {
+        "auroc": 0.9781,
+        "aupr": 0.9837,
+        "fpr95": 0.0375,
+        "id_mean": 0.1727,
+        "id_p90": 0.192,
+        "ood_mean": 0.5983,
+        "ood_p10": 0.2853,
+        "abstain_threshold": 0.2187,
+        "abstain_rate_id": 0.055,
+        "abstain_rate_ood": 0.95,
+        "per_family_auroc": {
+          "broadband_noise": 0.9176,
+          "chirp_sweep": 0.9978,
+          "clipped_static": 0.997,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.95,
+        "mixed_ood_leak_at_50": 0.05
+      },
+      "ood_entropy": {
+        "auroc": 0.9789,
+        "aupr": 0.9847,
+        "fpr95": 0.0475,
+        "id_mean": 0.8341,
+        "id_p90": 0.9112,
+        "ood_mean": 1.842,
+        "ood_p10": 1.2247,
+        "per_family_auroc": {
+          "broadband_noise": 0.9182,
+          "chirp_sweep": 0.9988,
+          "clipped_static": 0.9988,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.95,
+        "mixed_ood_leak_at_50": 0.05
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.9486,
+        "aupr": 0.9522,
+        "fpr95": 0.152,
+        "id_mean": 0.2019,
+        "id_p90": 0.2668,
+        "ood_mean": 0.5983,
+        "ood_p10": 0.2853
+      },
+      "ood_evidential": {
+        "auroc": 0.9767,
+        "aupr": 0.9827,
+        "fpr95": 0.2175,
+        "id_mean": 0.189,
+        "id_p90": 0.2077,
+        "ood_mean": 0.6248,
+        "ood_p10": 0.3035,
+        "abstain_threshold": 0.65,
+        "abstain_rate_id": 0.0,
+        "abstain_rate_ood": 0.4325,
+        "per_family_auroc": {
+          "broadband_noise": 0.9101,
+          "chirp_sweep": 0.9979,
+          "clipped_static": 0.9987,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.9325,
+        "mixed_ood_leak_at_50": 0.065,
+        "val95_threshold": 0.2427,
+        "val95_abstain_rate_id": 0.04,
+        "val95_abstain_rate_ood": 0.935,
+        "id_mean_evidence_sum": 43.497,
+        "ood_mean_evidence_sum": 10.264
+      },
+      "ood_evidential_unseen_vs_ood": {
+        "auroc": 0.9578,
+        "aupr": 0.9685,
+        "fpr95": 0.516,
+        "id_mean": 0.2033,
+        "id_p90": 0.2428,
+        "ood_mean": 0.6248,
+        "ood_p10": 0.3035
+      },
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_multimodal_looped": [
+            0.504,
+            0.3928,
+            0.1032
+          ]
+        },
+        "loop_telemetry_id": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.8827,
+            "std_steps": 0.0655,
+            "halt_probs": [
+              0.4225,
+              0.2722,
+              0.3052
+            ]
+          }
+        },
+        "routing_weights_unseen": {
+          "conv_multimodal_looped": [
+            0.5021,
+            0.4318,
+            0.0661
+          ]
+        },
+        "loop_telemetry_unseen": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.8769,
+            "std_steps": 0.0782,
+            "halt_probs": [
+              0.4223,
+              0.2785,
+              0.2992
+            ]
+          }
+        },
+        "routing_weights_ood": {
+          "conv_multimodal_looped": [
+            0.4535,
+            0.1864,
+            0.3601
+          ]
+        },
+        "loop_telemetry_ood": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.9425,
+            "std_steps": 0.1207,
+            "halt_probs": [
+              0.3865,
+              0.2846,
+              0.3289
+            ]
+          }
+        }
+      },
+      "sample_act_check": {
+        "id_abstain": false,
+        "id_vacuity": 0.17882,
+        "ood_abstain": false,
+        "ood_vacuity": 0.32662
+      },
+      "active_param_count": 301683,
+      "is_moe": false
+    },
+    {
+      "name": "sig_v3_multimodal_evidential_l",
+      "graph_file": "showcases/signal_classification/graphs/scaling/sig_v3_multimodal_evidential_l.graph.json",
+      "graph_valid": true,
+      "input_mode": "flat",
+      "is_v3": true,
+      "is_evidential": true,
+      "param_count": 1170959,
+      "onnx_size_kb": 4728.4,
+      "onnx_max_abs_diff": 1.526e-05,
+      "streaming_seq_max_diff": null,
+      "parity_ok": true,
+      "best_epoch": 40,
+      "train_sec": 261.01,
+      "cpu_latency": {
+        "p50_ms": 1.3479,
+        "p95_ms": 2.2255
+      },
+      "val": {
+        "accuracy": 0.9971,
+        "macro_f1": 0.9971,
+        "top2_acc": 0.9971,
+        "ece": 0.1655,
+        "nll": 0.1974
+      },
+      "test_in_dist": {
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "top2_acc": 1.0,
+        "ece": 0.1669,
+        "nll": 0.1839
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.88,
+        "macro_f1": 0.8555,
+        "top2_acc": 0.93,
+        "ece": 0.0881,
+        "nll": 0.5672
+      },
+      "selective_acc_85_id": 1.0,
+      "selective_acc_85_unseen": 0.8847,
+      "selective_acc_85_msp_id": 1.0,
+      "selective_acc_85_msp_unseen": 0.9082,
+      "ood_msp": {
+        "auroc": 0.9711,
+        "aupr": 0.9759,
+        "fpr95": 0.28,
+        "id_mean": 0.1669,
+        "id_p90": 0.2449,
+        "ood_mean": 0.5627,
+        "ood_p10": 0.2475,
+        "abstain_threshold": 0.2604,
+        "abstain_rate_id": 0.0375,
+        "abstain_rate_ood": 0.8725,
+        "per_family_auroc": {
+          "broadband_noise": 0.8975,
+          "chirp_sweep": 0.9933,
+          "clipped_static": 0.9938,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.9,
+        "mixed_ood_leak_at_50": 0.1
+      },
+      "ood_entropy": {
+        "auroc": 0.9717,
+        "aupr": 0.9767,
+        "fpr95": 0.28,
+        "id_mean": 0.8105,
+        "id_p90": 1.0947,
+        "ood_mean": 1.7705,
+        "ood_p10": 1.1027,
+        "per_family_auroc": {
+          "broadband_noise": 0.8983,
+          "chirp_sweep": 0.9933,
+          "clipped_static": 0.9952,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.9,
+        "mixed_ood_leak_at_50": 0.1
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.9436,
+        "aupr": 0.938,
+        "fpr95": 0.412,
+        "id_mean": 0.1893,
+        "id_p90": 0.2525,
+        "ood_mean": 0.5627,
+        "ood_p10": 0.2475
+      },
+      "ood_evidential": {
+        "auroc": 0.9711,
+        "aupr": 0.9761,
+        "fpr95": 0.27,
+        "id_mean": 0.1835,
+        "id_p90": 0.2671,
+        "ood_mean": 0.603,
+        "ood_p10": 0.2726,
+        "abstain_threshold": 0.65,
+        "abstain_rate_id": 0.0,
+        "abstain_rate_ood": 0.3975,
+        "per_family_auroc": {
+          "broadband_noise": 0.8994,
+          "chirp_sweep": 0.9901,
+          "clipped_static": 0.9952,
+          "tonal_siren": 1.0
+        },
+        "mixed_selective_acc_50": 0.9025,
+        "mixed_ood_leak_at_50": 0.0975,
+        "val95_threshold": 0.2875,
+        "val95_abstain_rate_id": 0.0425,
+        "val95_abstain_rate_ood": 0.86,
+        "id_mean_evidence_sum": 46.425,
+        "ood_mean_evidence_sum": 11.697
+      },
+      "ood_evidential_unseen_vs_ood": {
+        "auroc": 0.9604,
+        "aupr": 0.9651,
+        "fpr95": 0.396,
+        "id_mean": 0.1925,
+        "id_p90": 0.263,
+        "ood_mean": 0.603,
+        "ood_p10": 0.2726
+      },
+      "v3_telemetry": {
+        "routing_weights_id": {
+          "conv_multimodal_looped": [
+            0.3347,
+            0.4682,
+            0.197
+          ]
+        },
+        "loop_telemetry_id": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.8317,
+            "std_steps": 0.0889,
+            "halt_probs": [
+              0.4434,
+              0.2816,
+              0.275
+            ]
+          }
+        },
+        "routing_weights_unseen": {
+          "conv_multimodal_looped": [
+            0.3465,
+            0.5058,
+            0.1477
+          ]
+        },
+        "loop_telemetry_unseen": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.805,
+            "std_steps": 0.0836,
+            "halt_probs": [
+              0.4538,
+              0.2874,
+              0.2588
+            ]
+          }
+        },
+        "routing_weights_ood": {
+          "conv_multimodal_looped": [
+            0.4034,
+            0.2081,
+            0.3885
+          ]
+        },
+        "loop_telemetry_ood": {
+          "conv_multimodal_looped": {
+            "max_steps": 3,
+            "adaptive": true,
+            "mean_steps": 1.8434,
+            "std_steps": 0.1054,
+            "halt_probs": [
+              0.4261,
+              0.3045,
+              0.2695
+            ]
+          }
+        }
+      },
+      "sample_act_check": {
+        "id_abstain": false,
+        "id_vacuity": 0.14869,
+        "ood_abstain": false,
+        "ood_vacuity": 0.28155
+      },
+      "active_param_count": 1170959,
+      "is_moe": false
+    }
+  ],
+  "sklearn_baselines": [
+    {
+      "name": "sklearn_logreg (C=1.0)",
+      "train_sec": 8.17,
+      "param_or_node_count": 6970,
+      "cpu_latency": {
+        "p50_ms": 0.1656,
+        "p95_ms": 0.2553
+      },
+      "val": {
+        "accuracy": 0.9743,
+        "macro_f1": 0.9742,
+        "top2_acc": 0.9971,
+        "ece": 0.011,
+        "nll": 0.0957
+      },
+      "test_in_dist": {
+        "accuracy": 0.97,
+        "macro_f1": 0.9701,
+        "top2_acc": 0.99,
+        "ece": 0.0138,
+        "nll": 0.0898
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.86,
+        "macro_f1": 0.8492,
+        "top2_acc": 0.94,
+        "ece": 0.0688,
+        "nll": 0.562
+      },
+      "selective_acc_85_id": 0.9971,
+      "selective_acc_85_unseen": 0.9035,
+      "ood_msp": {
+        "auroc": 0.4115,
+        "aupr": 0.5308,
+        "fpr95": 1.0,
+        "id_mean": 0.0234,
+        "id_p90": 0.0441,
+        "ood_mean": 0.0399,
+        "ood_p10": 0.0,
+        "abstain_threshold": 0.1511,
+        "abstain_rate_id": 0.05,
+        "abstain_rate_ood": 0.0975,
+        "per_family_auroc": {
+          "broadband_noise": 0.6674,
+          "chirp_sweep": 0.3157,
+          "clipped_static": 0.4058,
+          "tonal_siren": 0.257
+        },
+        "mixed_selective_acc_50": 0.46,
+        "mixed_ood_leak_at_50": 0.54
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.3337,
+        "aupr": 0.3708,
+        "fpr95": 1.0,
+        "id_mean": 0.077,
+        "id_p90": 0.3296,
+        "ood_mean": 0.0399,
+        "ood_p10": 0.0
+      }
+    },
+    {
+      "name": "sklearn_random_forest (300t)",
+      "train_sec": 1.69,
+      "param_or_node_count": 108094,
+      "cpu_latency": {
+        "p50_ms": 12.3911,
+        "p95_ms": 15.3439
+      },
+      "val": {
+        "accuracy": 0.96,
+        "macro_f1": 0.9603,
+        "top2_acc": 0.9857,
+        "ece": 0.233,
+        "nll": 0.3811
+      },
+      "test_in_dist": {
+        "accuracy": 0.9725,
+        "macro_f1": 0.9727,
+        "top2_acc": 0.9975,
+        "ece": 0.2454,
+        "nll": 0.3669
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.766,
+        "macro_f1": 0.7398,
+        "top2_acc": 0.888,
+        "ece": 0.239,
+        "nll": 0.9242
+      },
+      "selective_acc_85_id": 0.9971,
+      "selective_acc_85_unseen": 0.8094,
+      "ood_msp": {
+        "auroc": 0.9438,
+        "aupr": 0.9301,
+        "fpr95": 0.2625,
+        "id_mean": 0.2729,
+        "id_p90": 0.537,
+        "ood_mean": 0.6583,
+        "ood_p10": 0.4333,
+        "abstain_threshold": 0.6255,
+        "abstain_rate_id": 0.0625,
+        "abstain_rate_ood": 0.71,
+        "per_family_auroc": {
+          "broadband_noise": 0.9229,
+          "chirp_sweep": 0.9064,
+          "clipped_static": 0.9853,
+          "tonal_siren": 0.9604
+        },
+        "mixed_selective_acc_50": 0.85,
+        "mixed_ood_leak_at_50": 0.1475
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.8035,
+        "aupr": 0.762,
+        "fpr95": 0.698,
+        "id_mean": 0.473,
+        "id_p90": 0.6937,
+        "ood_mean": 0.6583,
+        "ood_p10": 0.4333
+      }
+    },
+    {
+      "name": "sklearn_hist_gbdt (150it)",
+      "train_sec": 30.59,
+      "param_or_node_count": null,
+      "cpu_latency": {
+        "p50_ms": 35.4176,
+        "p95_ms": 59.6961
+      },
+      "val": {
+        "accuracy": 0.96,
+        "macro_f1": 0.96,
+        "top2_acc": 0.9857,
+        "ece": 0.0185,
+        "nll": 0.1306
+      },
+      "test_in_dist": {
+        "accuracy": 0.96,
+        "macro_f1": 0.9601,
+        "top2_acc": 0.99,
+        "ece": 0.0144,
+        "nll": 0.1304
+      },
+      "test_unseen_speaker": {
+        "accuracy": 0.74,
+        "macro_f1": 0.7079,
+        "top2_acc": 0.862,
+        "ece": 0.1268,
+        "nll": 0.9856
+      },
+      "selective_acc_85_id": 0.9971,
+      "selective_acc_85_unseen": 0.7953,
+      "ood_msp": {
+        "auroc": 0.9352,
+        "aupr": 0.9127,
+        "fpr95": 0.2625,
+        "id_mean": 0.0401,
+        "id_p90": 0.119,
+        "ood_mean": 0.3478,
+        "ood_p10": 0.0321,
+        "abstain_threshold": 0.2496,
+        "abstain_rate_id": 0.06,
+        "abstain_rate_ood": 0.665,
+        "per_family_auroc": {
+          "broadband_noise": 0.9149,
+          "chirp_sweep": 0.898,
+          "clipped_static": 0.9698,
+          "tonal_siren": 0.958
+        },
+        "mixed_selective_acc_50": 0.8575,
+        "mixed_ood_leak_at_50": 0.1375
+      },
+      "ood_msp_unseen_vs_ood": {
+        "auroc": 0.7767,
+        "aupr": 0.7129,
+        "fpr95": 0.688,
+        "id_mean": 0.1457,
+        "id_p90": 0.4526,
+        "ood_mean": 0.3478,
+        "ood_p10": 0.0321
+      }
+    }
+  ]
+}

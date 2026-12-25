@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "name": "fluid_stencil_dense",
+  "description": "V2 Small Dense ResMLP Local-Tile Baseline (~22K params): translation-equivariant 4x4 tile operator forced to share a single small dense bottleneck across BOTH Smoke/Cloud and Water Surface physics.",
+  "nodes": [
+    { "id": "b_fine", "type": "state_block", "title": "Fine 8x8x3 Stencil (192D)", "x": 40, "y": 40, "params": { "block_name": "fine_stencil", "dim": 192, "description": "8x8x3 fine local 2-cell halo around 4x4 tile" } },
+    { "id": "b_coarse", "type": "state_block", "title": "Coarse 6x6x3 Stencil (108D)", "x": 40, "y": 200, "params": { "block_name": "coarse_stencil", "dim": 156, "description": "6x6x3 2x-avg + 4x4x3 4x-avg wide pressure/wave halo" } },
+    { "id": "b_phys", "type": "state_block", "title": "Local Physics & Forcing (96D)", "x": 40, "y": 360, "params": { "block_name": "local_physics", "dim": 156, "description": "6x6 solid mask (36D) + 6x6x3 halo forcing (108D) + 12D local PDE cues" } },
+    { "id": "b_reg", "type": "state_block", "title": "Regime Context (4D)", "x": 40, "y": 520, "params": { "block_name": "regime_ctx", "dim": 4, "description": "[is_smoke, is_water, has_forcing, near_solid]" } },
+    { "id": "packer_1", "type": "block_packer", "title": "Tile Block Packer", "x": 380, "y": 260, "params": { "order_override": "fine_stencil,coarse_stencil,local_physics,regime_ctx" } },
+    { "id": "preprocess_1", "type": "preprocess", "title": "Train-Only Z-Score", "x": 660, "y": 260, "params": { "kind": "zscore", "clip": 10.0, "mask_indices": "" } },
+    { "id": "backbone_1", "type": "backbone", "title": "Small Dense ResMLP Stencil (~22K)", "x": 960, "y": 260, "params": { "arch": "resmlp", "target_params": 22000, "num_layers": 2, "activation": "gelu", "norm": "layernorm", "dropout": 0.0, "l2": 0.0002 } },
+    { "id": "head_delta", "type": "head_regression", "title": "4x4x3 Tile Residual Delta (48D)", "x": 1280, "y": 260, "params": { "head_name": "delta_tile", "dim": 48, "loss": "huber", "loss_weight": 1.0 } },
+    { "id": "dataset_1", "type": "dataset_source", "title": "32x32 Dual-Regime Tile Dataset", "x": 1280, "y": 480, "params": { "data_path": "artifacts/showcases/game_fluid/fluid_dual_tile32_v2.npz", "use_synthetic": false, "synthetic_samples": 360 } },
+    { "id": "trainer_1", "type": "trainer", "title": "Trainer & ONNX Exporter", "x": 1620, "y": 420, "params": { "epochs": 30, "batch_size": 512, "lr": 0.003, "optimizer": "adamw", "scheduler": "cosine", "patience": 8, "seed": 42, "out_dir": "artifacts/showcases/game_fluid/fluid_stencil_dense" } },
+    { "id": "selector_1", "type": "action_selector", "title": "Tile Step Output", "x": 1620, "y": 180, "params": { "policy_head": "delta_tile", "temperature": 0.0, "use_legal_mask": false } },
+    { "id": "sink_1", "type": "action_sink", "title": "32x32 Fluid Tile Buffer", "x": 1940, "y": 180, "params": { "sink_kind": "callback", "target_label": "Game VFX 32x32 Tile Step" } }
+  ],
+  "edges": [
+    { "id": "e1", "source": "b_fine", "source_port": "block", "target": "packer_1", "target_port": "blocks" },
+    { "id": "e2", "source": "b_coarse", "source_port": "block", "target": "packer_1", "target_port": "blocks" },
+    { "id": "e3", "source": "b_phys", "source_port": "block", "target": "packer_1", "target_port": "blocks" },
+    { "id": "e4", "source": "b_reg", "source_port": "block", "target": "packer_1", "target_port": "blocks" },
+    { "id": "e5", "source": "packer_1", "source_port": "features", "target": "preprocess_1", "target_port": "features" },
+    { "id": "e6", "source": "preprocess_1", "source_port": "features", "target": "backbone_1", "target_port": "features" },
+    { "id": "e7", "source": "backbone_1", "source_port": "trunk", "target": "head_delta", "target_port": "trunk" },
+    { "id": "e8", "source": "head_delta", "source_port": "head", "target": "trainer_1", "target_port": "heads" },
+    { "id": "e9", "source": "dataset_1", "source_port": "dataset", "target": "trainer_1", "target_port": "dataset" },
+    { "id": "e10", "source": "head_delta", "source_port": "head", "target": "selector_1", "target_port": "heads" },
+    { "id": "e11", "source": "selector_1", "source_port": "action", "target": "sink_1", "target_port": "action" }
+  ]
+}

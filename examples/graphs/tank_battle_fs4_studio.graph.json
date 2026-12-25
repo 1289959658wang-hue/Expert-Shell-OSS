@@ -1,0 +1,274 @@
+{
+  "schema_version": 1,
+  "name": "tank_battle_fs4_studio",
+  "description": "2D 坦克大战实时决策 AI：采用 4 帧滑动堆叠感知速度与弹道趋势。",
+  "nodes": [
+    {
+      "id": "visual_1",
+      "type": "visual_model",
+      "title": "视觉感知编码",
+      "x": 60.0,
+      "y": 60.0,
+      "params": {
+        "visual_emb_dim": 32,
+        "spatial_grid_dim": 0,
+        "include_salience": false,
+        "include_roi_box": false,
+        "model_path": ""
+      }
+    },
+    {
+      "id": "ego_1",
+      "type": "state_block",
+      "title": "我方坦克状态",
+      "x": 60.0,
+      "y": 280.0,
+      "params": {
+        "block_name": "ego_state",
+        "dim": 8,
+        "description": "我方坐标、朝向、炮口冷却与血量"
+      }
+    },
+    {
+      "id": "enemies_1",
+      "type": "state_block",
+      "title": "敌方与弹道特征",
+      "x": 60.0,
+      "y": 480.0,
+      "params": {
+        "block_name": "enemies",
+        "dim": 16,
+        "description": "最近敌方坦克与来袭子弹相对状态"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "特征块拼装 (每帧56维)",
+      "x": 380.0,
+      "y": 260.0,
+      "params": {
+        "order_override": "visual_emb,ego_state,enemies"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Z-Score 预处理",
+      "x": 680.0,
+      "y": 260.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 8.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "temporal_1",
+      "type": "temporal",
+      "title": "4 帧滑动堆叠",
+      "x": 980.0,
+      "y": 260.0,
+      "params": {
+        "mode": "frame_stack",
+        "stack_frames": 4,
+        "gru_hidden_dim": 64,
+        "gru_layers": 1
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "ResMLP 决策骨干 (~60K)",
+      "x": 1280.0,
+      "y": 260.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 60000,
+        "num_layers": 2,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.05,
+        "l2": 0.0001
+      }
+    },
+    {
+      "id": "head_move",
+      "type": "head_categorical",
+      "title": "五向移动策略头",
+      "x": 1600.0,
+      "y": 120.0,
+      "params": {
+        "head_name": "move",
+        "dim": 5,
+        "class_names": "stay,up,down,left,right",
+        "loss": "ce",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "head_fire",
+      "type": "head_binary",
+      "title": "开火触发门控头",
+      "x": 1600.0,
+      "y": 340.0,
+      "params": {
+        "head_name": "fire",
+        "loss_weight": 1.0,
+        "threshold": 0.5
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "坦克对局数据源",
+      "x": 1600.0,
+      "y": 560.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 400
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "移动与开火选择器",
+      "x": 1920.0,
+      "y": 140.0,
+      "params": {
+        "policy_head": "move",
+        "temperature": 0.0,
+        "use_legal_mask": true
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "训练与 ONNX 导出器",
+      "x": 1920.0,
+      "y": 420.0,
+      "params": {
+        "epochs": 30,
+        "batch_size": 64,
+        "lr": 0.003,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 10,
+        "seed": 42,
+        "out_dir": ""
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "坦克按键执行器",
+      "x": 2240.0,
+      "y": 140.0,
+      "params": {
+        "sink_kind": "game_key",
+        "target_label": "坦克大战控制器"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_visual_packer",
+      "source": "visual_1",
+      "source_port": "visual_emb",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_ego_packer",
+      "source": "ego_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_enemies_packer",
+      "source": "enemies_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_packer_prep",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_prep_temporal",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "temporal_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_temporal_backbone",
+      "source": "temporal_1",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_backbone_move",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_move",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_backbone_fire",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_fire",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_move_selector",
+      "source": "head_move",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_fire_selector",
+      "source": "head_fire",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_move_trainer",
+      "source": "head_move",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_fire_trainer",
+      "source": "head_fire",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_dataset_trainer",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_selector_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    }
+  ]
+}

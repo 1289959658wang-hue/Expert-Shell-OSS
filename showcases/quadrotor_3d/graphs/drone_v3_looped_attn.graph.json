@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "name": "drone_v3_looped_attn",
+  "description": "Hero v3 Multi-Expert + Sparse MoE adaptive 6-DoF flight controller: 4 orthogonal leaf experts (kinematics_error, attitude_imu, prev_motors, 45D multi-scale history_window) -> Looped Cross-Expert Attention -> Skip-Fused Sparse MoE Looped Reasoner (6E/Top-2 soft_topk x2R), right-sized for 200Hz edge flight control.",
+  "nodes": [
+    {
+      "id": "s_kinematics",
+      "type": "state_block",
+      "title": "Kinematics & Tracking Error (18D)",
+      "x": 60.0,
+      "y": 60.0,
+      "params": {
+        "block_name": "kinematics_error",
+        "dim": 18,
+        "description": "pos_err(3), vel_err(3), vel_w(3), acc_ref(3), lookahead(3), yaw_err_sincos(2), yaw_rate_ref(1)"
+      }
+    },
+    {
+      "id": "s_attitude_imu",
+      "type": "state_block",
+      "title": "Attitude & Onboard IMU (15D)",
+      "x": 60.0,
+      "y": 260.0,
+      "params": {
+        "block_name": "attitude_imu",
+        "dim": 15,
+        "description": "rot_6d(6), body_z(3), omega_b(3), acc_imu_b(3)"
+      }
+    },
+    {
+      "id": "s_prev_motors",
+      "type": "state_block",
+      "title": "Previous 4-Rotor Commands (4D)",
+      "x": 60.0,
+      "y": 460.0,
+      "params": {
+        "block_name": "prev_motors",
+        "dim": 4,
+        "description": "u_prev(4) previous applied ESC thrust commands [0,1]^4"
+      }
+    },
+    {
+      "id": "s_history_window",
+      "type": "state_block",
+      "title": "Observable Multi-Scale IMU & Lagged Command History (45D)",
+      "x": 60.0,
+      "y": 660.0,
+      "params": {
+        "block_name": "history_window",
+        "dim": 45,
+        "description": "Causal lags {4,10,18} (40/100/180ms) of [vel_err, omega_b, acc_imu_b, u_prev] (39D) + EMAs [pos_err, acc_imu_b] (6D)"
+      }
+    },
+    {
+      "id": "exp_kinematics",
+      "type": "backbone",
+      "title": "Leaf Expert: Kinematics (SwiGLU 32D)",
+      "x": 420.0,
+      "y": 60.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 32,
+        "token_dim": 32,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.03,
+        "l2": 0.001,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "exp_attitude_imu",
+      "type": "backbone",
+      "title": "Leaf Expert: Attitude & IMU (SwiGLU 32D)",
+      "x": 420.0,
+      "y": 260.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 32,
+        "token_dim": 32,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.03,
+        "l2": 0.001,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "exp_prev_motors",
+      "type": "backbone",
+      "title": "Leaf Expert: Actuator State (ResMLP 32D)",
+      "x": 420.0,
+      "y": 460.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 16,
+        "token_dim": 32,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.05,
+        "l2": 0.001,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "exp_history",
+      "type": "backbone",
+      "title": "Leaf Expert: Disturbance History Observer (SwiGLU 32D)",
+      "x": 420.0,
+      "y": 660.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 32,
+        "token_dim": 32,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.03,
+        "l2": 0.001,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "conv_flight_control",
+      "type": "attention_converge",
+      "title": "Looped Cross-Expert Attention Fusion (4->1 x2R)",
+      "x": 820.0,
+      "y": 360.0,
+      "params": {
+        "stage_name": "flight_fusion",
+        "num_layers": 1,
+        "num_heads": 4,
+        "token_dim": 32,
+        "out_dim": 32,
+        "ffn_mult": 2.0,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.0,
+        "dropout": 0.03,
+        "loop_steps": 2,
+        "adaptive_halting": false,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "moe_flight_reasoner",
+      "type": "backbone",
+      "title": "Sparse MoE Looped Reasoner (6E/Top-2 soft_topk x2R)",
+      "x": 1200.0,
+      "y": 360.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 48,
+        "token_dim": 48,
+        "ffn_mult": 1.5,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.03,
+        "l2": 0.001,
+        "aux_head": "none",
+        "loop_steps": 2,
+        "adaptive_halting": false,
+        "input_injection": true,
+        "moe_experts": 6,
+        "moe_top_k": 2,
+        "moe_routing_mode": "soft_topk",
+        "moe_num_domains": 3,
+        "moe_domain_block": "",
+        "moe_domain_slice_offset": 0,
+        "moe_expert_ffn_mult": 1.5,
+        "moe_aux_weight": 0.005
+      }
+    },
+    {
+      "id": "head_thrust",
+      "type": "head_continuous",
+      "title": "4-Rotor Normalized Thrust [0,1]^4",
+      "x": 1580.0,
+      "y": 360.0,
+      "params": {
+        "head_name": "thrust",
+        "dim": 4,
+        "range_lo": 0.0,
+        "range_hi": 1.0,
+        "bound_mode": "sigmoid",
+        "distribution": "point",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "Quadrotor Multi-Block DAgger Dataset",
+      "x": 1580.0,
+      "y": 580.0,
+      "params": {
+        "data_path": "artifacts/showcases/quadrotor_3d/datasets/quadrotor_v3.npz",
+        "use_synthetic": false,
+        "synthetic_samples": 1000
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "v3 Multi-Expert MoE Trainer & ONNX Exporter",
+      "x": 1920.0,
+      "y": 480.0,
+      "params": {
+        "epochs": 38,
+        "batch_size": 384,
+        "lr": 0.0014,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 14,
+        "seed": 42,
+        "out_dir": "artifacts/showcases/quadrotor_3d/drone_v3_looped_attn"
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Rotor Command Selector",
+      "x": 1920.0,
+      "y": 240.0,
+      "params": {
+        "policy_head": "thrust",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "ESC 4-Rotor PWM Mixer",
+      "x": 2240.0,
+      "y": 240.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "Quadrotor ESCs (M1-M4)"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_kin_exp",
+      "source": "s_kinematics",
+      "source_port": "block",
+      "target": "exp_kinematics",
+      "target_port": "block"
+    },
+    {
+      "id": "e_imu_exp",
+      "source": "s_attitude_imu",
+      "source_port": "block",
+      "target": "exp_attitude_imu",
+      "target_port": "block"
+    },
+    {
+      "id": "e_mot_exp",
+      "source": "s_prev_motors",
+      "source_port": "block",
+      "target": "exp_prev_motors",
+      "target_port": "block"
+    },
+    {
+      "id": "e_hist_exp",
+      "source": "s_history_window",
+      "source_port": "block",
+      "target": "exp_history",
+      "target_port": "block"
+    },
+    {
+      "id": "e_ek_conv",
+      "source": "exp_kinematics",
+      "source_port": "token",
+      "target": "conv_flight_control",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_ei_conv",
+      "source": "exp_attitude_imu",
+      "source_port": "token",
+      "target": "conv_flight_control",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_em_conv",
+      "source": "exp_prev_motors",
+      "source_port": "token",
+      "target": "conv_flight_control",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_eh_conv",
+      "source": "exp_history",
+      "source_port": "token",
+      "target": "conv_flight_control",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_conv_moe",
+      "source": "conv_flight_control",
+      "source_port": "token",
+      "target": "moe_flight_reasoner",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_kin_skip_moe",
+      "source": "exp_kinematics",
+      "source_port": "token",
+      "target": "moe_flight_reasoner",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_imu_skip_moe",
+      "source": "exp_attitude_imu",
+      "source_port": "token",
+      "target": "moe_flight_reasoner",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_hist_skip_moe",
+      "source": "exp_history",
+      "source_port": "token",
+      "target": "moe_flight_reasoner",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_moe_thrust",
+      "source": "moe_flight_reasoner",
+      "source_port": "trunk",
+      "target": "head_thrust",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_thrust_sel",
+      "source": "head_thrust",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_sel_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    },
+    {
+      "id": "e_thrust_tr",
+      "source": "head_thrust",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ds_tr",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    }
+  ]
+}

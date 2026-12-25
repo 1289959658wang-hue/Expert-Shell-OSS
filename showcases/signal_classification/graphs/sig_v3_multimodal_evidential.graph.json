@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "name": "sig_v3_multimodal_evidential",
+  "description": "v3.1 Cross-Modal Looped Adaptive-Halting Signal Classifier with Density-Aware Evidential Head for single-pass Dirichlet uncertainty estimation and OOD unknown-sound abstention.",
+  "nodes": [
+    {
+      "id": "s_spec_2d",
+      "type": "state_block",
+      "title": "2D Mel Spectrogram + Delta (2x16x16)",
+      "x": 60.0,
+      "y": 60.0,
+      "params": {
+        "block_name": "spec_2d",
+        "dim": 512,
+        "description": "2-channel 16x16 log-Mel STFT spectrogram + delta-time derivative"
+      }
+    },
+    {
+      "id": "s_seq_1d",
+      "type": "state_block",
+      "title": "1D Temporal Frame Sequence (16x10)",
+      "x": 60.0,
+      "y": 340.0,
+      "params": {
+        "block_name": "seq_1d",
+        "dim": 160,
+        "description": "16 temporal steps x 10 frame acoustic features"
+      }
+    },
+    {
+      "id": "s_acoustic_stats",
+      "type": "state_block",
+      "title": "Global Acoustic Statistics (24D)",
+      "x": 60.0,
+      "y": 620.0,
+      "params": {
+        "block_name": "acoustic_stats",
+        "dim": 24,
+        "description": "Global waveform, spectral shape, flatness, flux, pitch/periodicity, and moment stats"
+      }
+    },
+    {
+      "id": "exp_spec_cnn",
+      "type": "bidir_cnn",
+      "title": "2D Spectrogram BidirCNN Expert",
+      "x": 460.0,
+      "y": 60.0,
+      "params": {
+        "expert_name": "spec_cnn",
+        "in_channels": 2,
+        "grid_h": 16,
+        "grid_w": 16,
+        "num_stages": 3,
+        "base_channels": 20,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 64,
+        "target_params": 0,
+        "dropout": 0.15
+      }
+    },
+    {
+      "id": "exp_seq_1d",
+      "type": "backbone",
+      "title": "Leaf Expert: 1D Temporal Envelope",
+      "x": 460.0,
+      "y": 340.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 64,
+        "token_dim": 64,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.2,
+        "l2": 0.003,
+        "aux_head": "none"
+      }
+    },
+    {
+      "id": "exp_acoustic_stats",
+      "type": "backbone",
+      "title": "Leaf Expert: Global Acoustic Stats",
+      "x": 460.0,
+      "y": 620.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 48,
+        "token_dim": 64,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.15,
+        "l2": 0.003,
+        "aux_head": "none"
+      }
+    },
+    {
+      "id": "conv_multimodal_looped",
+      "type": "attention_converge",
+      "title": "Looped Cross-Modal Attention Convergence (x3R)",
+      "x": 940.0,
+      "y": 340.0,
+      "params": {
+        "stage_name": "multimodal_looped_converge",
+        "num_layers": 1,
+        "num_heads": 4,
+        "token_dim": 64,
+        "out_dim": 64,
+        "ffn_mult": 2.0,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.15,
+        "dropout": 0.15,
+        "loop_steps": 3,
+        "adaptive_halting": true,
+        "ponder_prior": 0.35,
+        "ponder_kl_weight": 0.015,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "head_digit_evid",
+      "type": "head_categorical",
+      "title": "Density-Aware Evidential Head (10-class + OOD Abstention)",
+      "x": 1420.0,
+      "y": 340.0,
+      "params": {
+        "head_name": "digit",
+        "dim": 10,
+        "class_names": "0,1,2,3,4,5,6,7,8,9",
+        "loss": "auto",
+        "uncertainty_mode": "evidential",
+        "density_gate": true,
+        "abstain_vacuity_max": 0.65,
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "FSDD Multimodal Signal Dataset",
+      "x": 1420.0,
+      "y": 600.0,
+      "params": {
+        "data_path": "artifacts/showcases/signal_classification/signal_features_v1.npz",
+        "use_synthetic": false,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Evidential OOD Abstention Selector",
+      "x": 1860.0,
+      "y": 240.0,
+      "params": {
+        "policy_head": "digit",
+        "temperature": 0.0,
+        "use_legal_mask": false,
+        "abstain_to_flat": true
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "v3 Evidential Trainer & ONNX Exporter",
+      "x": 1860.0,
+      "y": 500.0,
+      "params": {
+        "epochs": 60,
+        "batch_size": 64,
+        "lr": 0.002,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 15,
+        "seed": 42,
+        "out_dir": "artifacts/showcases/signal_classification/models/sig_v3_multimodal_evidential"
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "OOD-Safe Signal Classifier Sink",
+      "x": 2260.0,
+      "y": 240.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "Evidential OOD-Safe Classifier"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_spec_cnn",
+      "source": "s_spec_2d",
+      "source_port": "block",
+      "target": "exp_spec_cnn",
+      "target_port": "image_grid"
+    },
+    {
+      "id": "e_seq_leaf",
+      "source": "s_seq_1d",
+      "source_port": "block",
+      "target": "exp_seq_1d",
+      "target_port": "block"
+    },
+    {
+      "id": "e_stats_leaf",
+      "source": "s_acoustic_stats",
+      "source_port": "block",
+      "target": "exp_acoustic_stats",
+      "target_port": "block"
+    },
+    {
+      "id": "e_cnn_conv",
+      "source": "exp_spec_cnn",
+      "source_port": "token",
+      "target": "conv_multimodal_looped",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_seq_conv",
+      "source": "exp_seq_1d",
+      "source_port": "token",
+      "target": "conv_multimodal_looped",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_stats_conv",
+      "source": "exp_acoustic_stats",
+      "source_port": "token",
+      "target": "conv_multimodal_looped",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_conv_head",
+      "source": "conv_multimodal_looped",
+      "source_port": "trunk",
+      "target": "head_digit_evid",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_head_sel",
+      "source": "head_digit_evid",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_head_tr",
+      "source": "head_digit_evid",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ds_tr",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_sel_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    }
+  ]
+}

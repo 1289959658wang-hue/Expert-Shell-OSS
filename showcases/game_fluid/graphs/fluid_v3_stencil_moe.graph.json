@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "name": "fluid_v3_stencil_moe",
+  "description": "V2 HERO Translation-Equivariant Multi-Scale Local-Tile Sparse MoE (Rung M Sweet Spot, ~225K tot / ~165K act): 4 orthogonal local-stencil leaves -> Cross-Expert Attention -> Domain-Routed Sparse MoE (6E/Top-2, Smoke vs Water isolated) + Looped x2R refinement, evaluated across all 64 tiles of 32x32 in ONE zero-PyTorch ONNX batch!",
+  "nodes": [
+    { "id": "b_fine", "type": "state_block", "title": "Fine 8x8x3 Stencil (192D)", "x": 40, "y": 40, "params": { "block_name": "fine_stencil", "dim": 192, "description": "8x8x3 fine local 2-cell halo around 4x4 tile" } },
+    { "id": "b_coarse", "type": "state_block", "title": "Coarse 6x6x3 Stencil (108D)", "x": 40, "y": 200, "params": { "block_name": "coarse_stencil", "dim": 156, "description": "6x6x3 2x-avg + 4x4x3 4x-avg wide pressure/wave halo" } },
+    { "id": "b_phys", "type": "state_block", "title": "Local Physics & Forcing (96D)", "x": 40, "y": 360, "params": { "block_name": "local_physics", "dim": 156, "description": "6x6 solid mask (36D) + 6x6x3 halo forcing (108D) + 12D local PDE cues" } },
+    { "id": "b_reg", "type": "state_block", "title": "Regime Context (4D)", "x": 40, "y": 520, "params": { "block_name": "regime_ctx", "dim": 4, "description": "[is_smoke, is_water, has_forcing, near_solid]" } },
+    { "id": "l_fine", "type": "backbone", "title": "Leaf 1: Fine Local Stencil Expert", "x": 400, "y": 40, "params": { "arch": "resmlp", "target_params": 0, "num_layers": 1, "hidden_dim": 56, "token_dim": 56, "activation": "gelu", "norm": "layernorm", "dropout": 0.0, "l2": 0.0001, "aux_head": "none", "loop_steps": 1 } },
+    { "id": "l_coarse", "type": "backbone", "title": "Leaf 2: Coarse Wave/Pressure Expert", "x": 400, "y": 200, "params": { "arch": "resmlp", "target_params": 0, "num_layers": 1, "hidden_dim": 48, "token_dim": 56, "activation": "gelu", "norm": "layernorm", "dropout": 0.0, "l2": 0.0001, "aux_head": "none", "loop_steps": 1 } },
+    { "id": "l_phys", "type": "backbone", "title": "Leaf 3: Obstacle & Forcing Physics Expert", "x": 400, "y": 360, "params": { "arch": "resmlp", "target_params": 0, "num_layers": 1, "hidden_dim": 48, "token_dim": 56, "activation": "gelu", "norm": "layernorm", "dropout": 0.0, "l2": 0.0001, "aux_head": "none", "loop_steps": 1 } },
+    { "id": "l_reg", "type": "backbone", "title": "Leaf 4: Regime Context Expert", "x": 400, "y": 520, "params": { "arch": "linear", "target_params": 0, "num_layers": 1, "hidden_dim": 16, "token_dim": 16, "activation": "gelu", "norm": "layernorm", "dropout": 0.0, "l2": 0.0001, "aux_head": "none", "loop_steps": 1 } },
+    { "id": "cv_stencil_fusion", "type": "attention_converge", "title": "Cross-Expert Attention Convergence (4->1)", "x": 820, "y": 260, "params": { "stage_name": "stencil_fusion", "num_layers": 1, "num_heads": 4, "token_dim": 56, "out_dim": 56, "ffn_mult": 1.5, "routing_mode": "cls_token", "modality_dropout": 0.0, "dropout": 0.0, "loop_steps": 1, "adaptive_halting": false, "input_injection": true } },
+    { "id": "moe_stencil_core", "type": "backbone", "title": "Domain-Routed Sparse MoE (6E/Top-2) + Looped x2R", "x": 1220, "y": 260, "params": { "arch": "swiglu_res", "target_params": 0, "num_layers": 1, "hidden_dim": 56, "token_dim": 56, "ffn_mult": 1.5, "activation": "gelu", "norm": "layernorm", "dropout": 0.0, "l2": 0.0001, "aux_head": "none", "loop_steps": 2, "adaptive_halting": false, "input_injection": true, "moe_experts": 6, "moe_top_k": 2, "moe_routing_mode": "domain_routed", "moe_num_domains": 2, "moe_domain_block": "regime_ctx", "moe_domain_slice_offset": 0, "moe_domain_prior_bias": 3.0, "moe_expert_ffn_mult": 1.5, "moe_aux_weight": 0.002 } },
+    { "id": "head_delta", "type": "head_regression", "title": "4x4x3 Tile Residual Delta (48D)", "x": 1620, "y": 260, "params": { "head_name": "delta_tile", "dim": 48, "loss": "huber", "loss_weight": 1.0 } },
+    { "id": "dataset_1", "type": "dataset_source", "title": "32x32 Dual-Regime Tile Dataset", "x": 1620, "y": 480, "params": { "data_path": "artifacts/showcases/game_fluid/fluid_dual_tile32_v2.npz", "use_synthetic": false, "synthetic_samples": 360 } },
+    { "id": "trainer_1", "type": "trainer", "title": "Trainer & ONNX Exporter", "x": 1960, "y": 420, "params": { "epochs": 32, "batch_size": 512, "lr": 0.0028, "optimizer": "adamw", "scheduler": "cosine", "patience": 8, "seed": 42, "out_dir": "artifacts/showcases/game_fluid/fluid_v3_stencil_moe" } },
+    { "id": "selector_1", "type": "action_selector", "title": "Tile Step Output", "x": 1960, "y": 180, "params": { "policy_head": "delta_tile", "temperature": 0.0, "use_legal_mask": false } },
+    { "id": "sink_1", "type": "action_sink", "title": "32x32 Fluid Tile Buffer", "x": 2280, "y": 180, "params": { "sink_kind": "callback", "target_label": "Game VFX 32x32 Tile Step" } }
+  ],
+  "edges": [
+    { "id": "e1", "source": "b_fine", "source_port": "block", "target": "l_fine", "target_port": "block" },
+    { "id": "e2", "source": "b_coarse", "source_port": "block", "target": "l_coarse", "target_port": "block" },
+    { "id": "e3", "source": "b_phys", "source_port": "block", "target": "l_phys", "target_port": "block" },
+    { "id": "e4", "source": "b_reg", "source_port": "block", "target": "l_reg", "target_port": "block" },
+    { "id": "e5", "source": "l_fine", "source_port": "token", "target": "cv_stencil_fusion", "target_port": "tokens" },
+    { "id": "e6", "source": "l_coarse", "source_port": "token", "target": "cv_stencil_fusion", "target_port": "tokens" },
+    { "id": "e7", "source": "l_phys", "source_port": "token", "target": "cv_stencil_fusion", "target_port": "tokens" },
+    { "id": "e8", "source": "l_reg", "source_port": "token", "target": "cv_stencil_fusion", "target_port": "tokens" },
+    { "id": "e9", "source": "cv_stencil_fusion", "source_port": "token", "target": "moe_stencil_core", "target_port": "tokens" },
+    { "id": "e10", "source": "l_fine", "source_port": "token", "target": "moe_stencil_core", "target_port": "tokens" },
+    { "id": "e11", "source": "l_phys", "source_port": "token", "target": "moe_stencil_core", "target_port": "tokens" },
+    { "id": "e12", "source": "l_reg", "source_port": "token", "target": "moe_stencil_core", "target_port": "cond_token" },
+    { "id": "e13", "source": "moe_stencil_core", "source_port": "trunk", "target": "head_delta", "target_port": "trunk" },
+    { "id": "e14", "source": "head_delta", "source_port": "head", "target": "trainer_1", "target_port": "heads" },
+    { "id": "e15", "source": "dataset_1", "source_port": "dataset", "target": "trainer_1", "target_port": "dataset" },
+    { "id": "e16", "source": "head_delta", "source_port": "head", "target": "selector_1", "target_port": "heads" },
+    { "id": "e17", "source": "selector_1", "source_port": "action", "target": "sink_1", "target_port": "action" }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "name": "binary_gating_studio",
+  "description": "低延迟二分类大模型唤起门控：融合 384 维 E5 语义文本向量与 16 维上下文标量。",
+  "nodes": [
+    {
+      "id": "text_1",
+      "type": "text_encoder",
+      "title": "E5 文本编码器 (384维)",
+      "x": 60.0,
+      "y": 120.0,
+      "params": {
+        "dim": 384,
+        "block_name": "text_emb",
+        "encoder_name": "e5-small"
+      }
+    },
+    {
+      "id": "context_1",
+      "type": "state_block",
+      "title": "上下文标量 (16维)",
+      "x": 60.0,
+      "y": 340.0,
+      "params": {
+        "block_name": "context_scalars",
+        "dim": 16,
+        "description": "运行时上下文特征（静默时长、对话轮次、视觉显著性）"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "特征块拼装 (400维)",
+      "x": 380.0,
+      "y": 220.0,
+      "params": {
+        "order_override": "text_emb,context_scalars"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Z-Score 预处理",
+      "x": 680.0,
+      "y": 220.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 8.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "MLP 门控骨干 (~24K)",
+      "x": 980.0,
+      "y": 220.0,
+      "params": {
+        "arch": "mlp",
+        "target_params": 24000,
+        "num_layers": 2,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.1,
+        "l2": 0.0001
+      }
+    },
+    {
+      "id": "head_gate",
+      "type": "head_binary",
+      "title": "唤起门控输出头",
+      "x": 1300.0,
+      "y": 160.0,
+      "params": {
+        "head_name": "output",
+        "loss_weight": 1.0,
+        "threshold": 0.5
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "门控训练数据源",
+      "x": 1300.0,
+      "y": 400.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "门控决策选择器",
+      "x": 1620.0,
+      "y": 120.0,
+      "params": {
+        "policy_head": "output",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "训练与 ONNX 导出器",
+      "x": 1620.0,
+      "y": 340.0,
+      "params": {
+        "epochs": 25,
+        "batch_size": 64,
+        "lr": 0.003,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 10,
+        "seed": 42,
+        "out_dir": ""
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "大模型唤起通道",
+      "x": 1940.0,
+      "y": 120.0,
+      "params": {
+        "sink_kind": "llm_gate",
+        "target_label": "大模型唤起门控"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_text_packer",
+      "source": "text_1",
+      "source_port": "text_emb",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_ctx_packer",
+      "source": "context_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_packer_prep",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_prep_backbone",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_backbone_gate",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_gate",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_gate_selector",
+      "source": "head_gate",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_gate_trainer",
+      "source": "head_gate",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_dataset_trainer",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_selector_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    }
+  ]
+}

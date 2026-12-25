@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "name": "game_2048_policy_value",
+  "arch": "resmlp",
+  "num_layers": 2,
+  "target_params": 80000,
+  "hidden_activation": "gelu",
+  "norm": "layernorm",
+  "dropout": 0.05,
+  "l2": 0.0001,
+  "input_blocks": [
+    {
+      "name": "visual_emb",
+      "dim": 32,
+      "description": "Visual model embedding from pack_vision_decision_input"
+    },
+    {
+      "name": "board",
+      "dim": 32,
+      "description": "Normalized 4x4 board tiles + per-direction merge preview features"
+    },
+    {
+      "name": "scalars",
+      "dim": 4,
+      "description": "Empty cells, max tile, monotonicity, score delta"
+    }
+  ],
+  "input_dim": 68,
+  "temporal": {
+    "mode": "none"
+  },
+  "heads": {
+    "policy": {
+      "kind": "categorical",
+      "dim": 4,
+      "loss": "kl_distill",
+      "loss_weight": 1.0,
+      "class_names": ["up", "down", "left", "right"]
+    },
+    "value": {
+      "kind": "regression",
+      "dim": 1,
+      "loss": "huber",
+      "loss_weight": 0.5
+    }
+  },
+  "preprocess": {
+    "kind": "zscore",
+    "clip": 8.0
+  }
+}

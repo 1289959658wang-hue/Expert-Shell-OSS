@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "name": "bench_causal_tcn",
+  "description": "Streaming dilated CausalTCN real-time control benchmark (~120K params): 64D multi-block sensor stream -> baked Z-Score -> ResMLP + 4-layer dilated CausalTCN (explicit ONNX cache_in/cache_out) -> categorical policy + continuous control + value.",
+  "nodes": [
+    {
+      "id": "visual_1",
+      "type": "visual_model",
+      "title": "Visual Stream (32D)",
+      "x": 60.0,
+      "y": 60.0,
+      "params": {
+        "visual_emb_dim": 32,
+        "spatial_grid_dim": 0,
+        "include_salience": false,
+        "include_roi_box": false,
+        "model_path": ""
+      }
+    },
+    {
+      "id": "telemetry_1",
+      "type": "state_block",
+      "title": "Kinematics Telemetry (16D)",
+      "x": 60.0,
+      "y": 260.0,
+      "params": {
+        "block_name": "telemetry_state",
+        "dim": 16,
+        "description": "Real-time velocity, orientation, and actuator feedback"
+      }
+    },
+    {
+      "id": "context_1",
+      "type": "state_block",
+      "title": "Context Scalars (16D)",
+      "x": 60.0,
+      "y": 460.0,
+      "params": {
+        "block_name": "context_scalars",
+        "dim": 16,
+        "description": "Environment targets, hazard distances, and timing counters"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "Block Packer (64D)",
+      "x": 380.0,
+      "y": 260.0,
+      "params": {
+        "order_override": "visual_emb,telemetry_state,context_scalars"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Baked Z-Score",
+      "x": 680.0,
+      "y": 260.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 8.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "temporal_1",
+      "type": "temporal",
+      "title": "Streaming CausalTCN (C=64, L=4, K=3)",
+      "x": 980.0,
+      "y": 260.0,
+      "params": {
+        "mode": "causal_tcn",
+        "stack_frames": 4,
+        "gru_hidden_dim": 64,
+        "gru_layers": 1,
+        "tcn_channels": 64,
+        "tcn_layers": 4,
+        "tcn_kernel_size": 3
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "ResMLP + CausalTCN (~120K)",
+      "x": 1280.0,
+      "y": 260.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 120000,
+        "num_layers": 2,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.05,
+        "l2": 0.0001
+      }
+    },
+    {
+      "id": "head_policy",
+      "type": "head_categorical",
+      "title": "Discrete Mode Policy (6)",
+      "x": 1600.0,
+      "y": 80.0,
+      "params": {
+        "head_name": "policy",
+        "dim": 6,
+        "class_names": "idle,cruise,evade,approach,engage,recover",
+        "loss": "ce",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "head_control",
+      "type": "head_continuous",
+      "title": "Continuous Actuator Control (2D)",
+      "x": 1600.0,
+      "y": 280.0,
+      "params": {
+        "head_name": "control",
+        "dim": 2,
+        "range_lo": -1.0,
+        "range_hi": 1.0,
+        "bound_mode": "sigmoid",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "head_value",
+      "type": "head_regression",
+      "title": "State Value (1D)",
+      "x": 1600.0,
+      "y": 480.0,
+      "params": {
+        "head_name": "value",
+        "dim": 1,
+        "loss": "huber",
+        "loss_weight": 0.3
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Action Selector",
+      "x": 1920.0,
+      "y": 160.0,
+      "params": {
+        "policy_head": "policy",
+        "temperature": 0.0,
+        "use_legal_mask": true
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "Realtime Controller Sink",
+      "x": 2240.0,
+      "y": 160.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "Streaming Controller"
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "Synthetic Stream Dataset",
+      "x": 1600.0,
+      "y": 680.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "Trainer & ONNX Exporter",
+      "x": 1920.0,
+      "y": 480.0,
+      "params": {
+        "epochs": 30,
+        "batch_size": 64,
+        "lr": 0.003,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 10,
+        "seed": 42,
+        "out_dir": ""
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_vis_pack",
+      "source": "visual_1",
+      "source_port": "visual_emb",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_tel_pack",
+      "source": "telemetry_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_ctx_pack",
+      "source": "context_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_pack_prep",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_prep_temp",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "temporal_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_temp_back",
+      "source": "temporal_1",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_back_pol",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_policy",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_back_ctrl",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_control",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_back_val",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_value",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_pol_sel",
+      "source": "head_policy",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ctrl_sel",
+      "source": "head_control",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_val_sel",
+      "source": "head_value",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_sel_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    },
+    {
+      "id": "e_pol_tr",
+      "source": "head_policy",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ctrl_tr",
+      "source": "head_control",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_val_tr",
+      "source": "head_value",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ds_tr",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "name": "tank_v3_looped_mdn",
+  "description": "Hero v3.1 Multi-Expert Sparse MoE Tank AI: BidirMultiScaleCNN (tactical_grid) + 3 Orthogonal SwiGLU Leaf Experts (ego/enemies/bullets) -> Cross-Expert Attention Convergence -> Looped Sparse MoE Backbone (6E/Top-2 soft_topk, x2R PonderNet) -> HeavyTailMDNHead Student-t for crisp bimodal bullet evasion.",
+  "nodes": [
+    {
+      "id": "s_grid",
+      "type": "state_block",
+      "title": "2D Tactical Grid (4x8x8)",
+      "x": 60.0,
+      "y": 60.0,
+      "params": {
+        "block_name": "tactical_grid",
+        "dim": 256,
+        "description": "Ego-centered 4-channel 8x8 spatial map: walls, enemies, predicted ricochet bullet paths, storm danger"
+      }
+    },
+    {
+      "id": "s_ego",
+      "type": "state_block",
+      "title": "Ego Tank State (24D)",
+      "x": 60.0,
+      "y": 280.0,
+      "params": {
+        "block_name": "ego_state",
+        "dim": 24,
+        "description": "Canonical-frame kinematics, turret aim, cooldown, HP, storm margin, 8 wall raycasts, clearance gradient"
+      }
+    },
+    {
+      "id": "s_enemies",
+      "type": "state_block",
+      "title": "Enemy & Ricochet Geometry (20D)",
+      "x": 60.0,
+      "y": 500.0,
+      "params": {
+        "block_name": "enemies",
+        "dim": 20,
+        "description": "Nearest & 2nd enemy state, direct LOS, iterative lead aim, 1-bounce geometric ricochet shot vector"
+      }
+    },
+    {
+      "id": "s_bullets",
+      "type": "state_block",
+      "title": "Incoming Bullet Threats (32D)",
+      "x": 60.0,
+      "y": 720.0,
+      "params": {
+        "block_name": "bullets",
+        "dim": 32,
+        "description": "Top-4 incoming threats (incl. reflected segments): rel pos, vel, TTI, signed perp miss, urgency, bounces"
+      }
+    },
+    {
+      "id": "exp_grid_cnn",
+      "type": "bidir_cnn",
+      "title": "BiDir Multi-Scale Tactical CNN",
+      "x": 420.0,
+      "y": 60.0,
+      "params": {
+        "expert_name": "tactical_cnn",
+        "in_channels": 4,
+        "grid_h": 8,
+        "grid_w": 8,
+        "num_stages": 2,
+        "base_channels": 12,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 48,
+        "target_params": 0,
+        "dropout": 0.05
+      }
+    },
+    {
+      "id": "exp_ego",
+      "type": "backbone",
+      "title": "Leaf Expert: Ego Kinematics (SwiGLU)",
+      "x": 420.0,
+      "y": 280.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 48,
+        "token_dim": 48,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.05,
+        "l2": 0.0002,
+        "aux_head": "none",
+        "loop_steps": 1
+      }
+    },
+    {
+      "id": "exp_enemies",
+      "type": "backbone",
+      "title": "Leaf Expert: Target & Ricochet (SwiGLU)",
+      "x": 420.0,
+      "y": 500.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 48,
+        "token_dim": 48,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.05,
+        "l2": 0.0002,
+        "aux_head": "none",
+        "loop_steps": 1
+      }
+    },
+    {
+      "id": "exp_bullets",
+      "type": "backbone",
+      "title": "Leaf Expert: Threat Evasion (SwiGLU)",
+      "x": 420.0,
+      "y": 720.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 48,
+        "token_dim": 48,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.05,
+        "l2": 0.0002,
+        "aux_head": "none",
+        "loop_steps": 1
+      }
+    },
+    {
+      "id": "conv_tactical",
+      "type": "attention_converge",
+      "title": "Cross-Expert Attention Convergence",
+      "x": 820.0,
+      "y": 380.0,
+      "params": {
+        "stage_name": "tactical_fusion",
+        "num_layers": 1,
+        "num_heads": 4,
+        "token_dim": 48,
+        "out_dim": 64,
+        "ffn_mult": 2.0,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.0,
+        "dropout": 0.05,
+        "loop_steps": 1,
+        "adaptive_halting": false,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "moe_core",
+      "type": "backbone",
+      "title": "Looped Sparse MoE Core (6E/Top-2 ×2R)",
+      "x": 1200.0,
+      "y": 380.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 64,
+        "token_dim": 64,
+        "ffn_mult": 1.5,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.06,
+        "l2": 0.0002,
+        "aux_head": "none",
+        "loop_steps": 2,
+        "adaptive_halting": true,
+        "ponder_prior": 0.35,
+        "ponder_kl_weight": 0.008,
+        "input_injection": true,
+        "moe_experts": 6,
+        "moe_top_k": 2,
+        "moe_routing_mode": "soft_topk",
+        "moe_num_domains": 1,
+        "moe_domain_block": "",
+        "moe_domain_slice_offset": 0,
+        "moe_expert_ffn_mult": 2.0,
+        "moe_aux_weight": 0.01
+      }
+    },
+    {
+      "id": "head_move_mdn",
+      "type": "head_continuous",
+      "title": "Heavy-Tail Student-t MDN Evasion Head",
+      "x": 1600.0,
+      "y": 140.0,
+      "params": {
+        "head_name": "move",
+        "dim": 2,
+        "range_lo": -1.0,
+        "range_hi": 1.0,
+        "bound_mode": "soft_clamp",
+        "distribution": "mdn_student_t",
+        "mdn_components": 4,
+        "mdn_sigma_min": 0.02,
+        "mdn_decode": "mode",
+        "loss_weight": 2.5
+      }
+    },
+    {
+      "id": "head_aim",
+      "type": "head_continuous",
+      "title": "Turret Aim (cos, sin)",
+      "x": 1600.0,
+      "y": 380.0,
+      "params": {
+        "head_name": "aim",
+        "dim": 2,
+        "range_lo": -1.0,
+        "range_hi": 1.0,
+        "bound_mode": "soft_clamp",
+        "distribution": "point",
+        "loss_weight": 5.0
+      }
+    },
+    {
+      "id": "head_fire",
+      "type": "head_binary",
+      "title": "Fire Trigger Gate",
+      "x": 1600.0,
+      "y": 600.0,
+      "params": {
+        "head_name": "fire",
+        "loss_weight": 1.0,
+        "threshold": 0.5
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Tank Action Selector",
+      "x": 1960.0,
+      "y": 260.0,
+      "params": {
+        "policy_head": "move",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "60Hz Tank Controller",
+      "x": 2300.0,
+      "y": 260.0,
+      "params": {
+        "sink_kind": "game_key",
+        "target_label": "60Hz Tank Arena (v3 Sparse MoE + MDN)"
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "Script-Distilled Arena Dataset",
+      "x": 1600.0,
+      "y": 800.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 1000
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "v3 Trainer & ONNX Exporter",
+      "x": 1960.0,
+      "y": 560.0,
+      "params": {
+        "epochs": 20,
+        "batch_size": 256,
+        "lr": 0.0022,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 6,
+        "seed": 42,
+        "out_dir": "artifacts/showcases/tank_arena/tank_v3_looped_mdn"
+      }
+    }
+  ],
+  "edges": [
+    {"id": "e_grid_cnn", "source": "s_grid", "source_port": "block", "target": "exp_grid_cnn", "target_port": "image_grid"},
+    {"id": "e_ego_exp", "source": "s_ego", "source_port": "block", "target": "exp_ego", "target_port": "block"},
+    {"id": "e_en_exp", "source": "s_enemies", "source_port": "block", "target": "exp_enemies", "target_port": "block"},
+    {"id": "e_bul_exp", "source": "s_bullets", "source_port": "block", "target": "exp_bullets", "target_port": "block"},
+    {"id": "e_cnn_conv", "source": "exp_grid_cnn", "source_port": "token", "target": "conv_tactical", "target_port": "tokens"},
+    {"id": "e_ego_conv", "source": "exp_ego", "source_port": "token", "target": "conv_tactical", "target_port": "tokens"},
+    {"id": "e_en_conv", "source": "exp_enemies", "source_port": "token", "target": "conv_tactical", "target_port": "tokens"},
+    {"id": "e_bul_conv", "source": "exp_bullets", "source_port": "token", "target": "conv_tactical", "target_port": "tokens"},
+    {"id": "e_conv_moe", "source": "conv_tactical", "source_port": "trunk", "target": "moe_core", "target_port": "trunk"},
+    {"id": "e_moe_move", "source": "moe_core", "source_port": "trunk", "target": "head_move_mdn", "target_port": "trunk"},
+    {"id": "e_moe_aim", "source": "moe_core", "source_port": "trunk", "target": "head_aim", "target_port": "trunk"},
+    {"id": "e_moe_fire", "source": "moe_core", "source_port": "trunk", "target": "head_fire", "target_port": "trunk"},
+    {"id": "e_move_sel", "source": "head_move_mdn", "source_port": "head", "target": "selector_1", "target_port": "heads"},
+    {"id": "e_aim_sel", "source": "head_aim", "source_port": "head", "target": "selector_1", "target_port": "heads"},
+    {"id": "e_fire_sel", "source": "head_fire", "source_port": "head", "target": "selector_1", "target_port": "heads"},
+    {"id": "e_sel_sink", "source": "selector_1", "source_port": "action", "target": "sink_1", "target_port": "action"},
+    {"id": "e_move_tr", "source": "head_move_mdn", "source_port": "head", "target": "trainer_1", "target_port": "heads"},
+    {"id": "e_aim_tr", "source": "head_aim", "source_port": "head", "target": "trainer_1", "target_port": "heads"},
+    {"id": "e_fire_tr", "source": "head_fire", "source_port": "head", "target": "trainer_1", "target_port": "heads"},
+    {"id": "e_ds_tr", "source": "dataset_1", "source_port": "dataset", "target": "trainer_1", "target_port": "dataset"}
+  ]
+}

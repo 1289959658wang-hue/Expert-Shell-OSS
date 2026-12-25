@@ -1,0 +1,1832 @@
+{
+  "mode": "full",
+  "track": "all",
+  "system": {
+    "timestamp_utc": "2026-12-25T15:26:27Z",
+    "os": "Windows 10 (10.0.26300)",
+    "cpu": "Intel(R) Core(TM) Ultra 5 235HX",
+    "logical_cores": 14,
+    "python": "3.11.17",
+    "torch": "2.15.0+cpu",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.4.6"
+  },
+  "track_a": {
+    "mode": "full",
+    "threads_tested": [
+      1,
+      2
+    ],
+    "elapsed_s": 191.44,
+    "models_count": 8,
+    "all_parity_ok": true,
+    "worst_max_abs_diff": 1.049e-05,
+    "summary": {
+      "max_speedup_t1": 8.05,
+      "max_speedup_t2": 9.65,
+      "geomean_speedup_t2_standard_and_micro_moe": 4.17,
+      "median_cold_speedup": 9.84,
+      "max_cold_speedup": 11.1,
+      "median_rss_ratio": 5.04,
+      "max_rss_ratio": 5.35
+    },
+    "models": [
+      {
+        "model_id": "binary_gating",
+        "label": "Binary Gating MLP",
+        "arch_family": "MLP (2L + LayerNorm)",
+        "graph_file": "binary_gating_studio.graph.json",
+        "tier": "small",
+        "artifact_dir": "artifacts/showcases/speed_benchmark/runtime/binary_gating",
+        "graph_nodes": 10,
+        "graph_edges": 9,
+        "input_dim": 400,
+        "temporal_mode": "none",
+        "is_stateful": false,
+        "is_v3_dag": false,
+        "is_macro_moe": false,
+        "total_params": 25929,
+        "active_params": 25929,
+        "onnx_size_mb": 0.112,
+        "pt_size_mb": 0.111,
+        "build_export_s": 0.872,
+        "parity": {
+          "max_abs_diff": 1.192e-07,
+          "parity_ok": true,
+          "tolerance": 0.0001,
+          "checked": "4 samples across heads"
+        },
+        "by_threads": {
+          "t1": {
+            "threads": 1,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 1,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2515.753,
+                "load_ms": 8.662,
+                "first_infer_ms": 1.202,
+                "in_process_ttfi_ms": 2525.617
+              },
+              "cold_mem_mb": {
+                "rss_mb": 315.38,
+                "peak_rss_mb": 315.38,
+                "pagefile_mb": 1144.94,
+                "peak_pagefile_mb": 1144.94
+              },
+              "final_mem_mb": {
+                "rss_mb": 315.4,
+                "peak_rss_mb": 315.4,
+                "pagefile_mb": 1144.94,
+                "peak_pagefile_mb": 1144.94
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.1212,
+                "p95": 0.1664,
+                "p99": 0.3571,
+                "mean": 0.1324,
+                "min": 0.1132,
+                "throughput_sps": 8250.8
+              },
+              "cold_ttfi_wall_ms": 2593.55
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 1,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 149.145,
+                "load_ms": 21.995,
+                "first_infer_ms": 0.534,
+                "in_process_ttfi_ms": 171.674
+              },
+              "cold_mem_mb": {
+                "rss_mb": 58.09,
+                "peak_rss_mb": 58.09,
+                "pagefile_mb": 455.25,
+                "peak_pagefile_mb": 455.28
+              },
+              "final_mem_mb": {
+                "rss_mb": 58.14,
+                "peak_rss_mb": 58.14,
+                "pagefile_mb": 455.25,
+                "peak_pagefile_mb": 455.28
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.0305,
+                "p95": 0.0336,
+                "p99": 0.0366,
+                "mean": 0.0309,
+                "min": 0.0297,
+                "throughput_sps": 32786.9
+              },
+              "cold_ttfi_wall_ms": 237.01
+            },
+            "speedup_p50": 3.97,
+            "per_active_param_speedup": 3.97,
+            "cold_speedup": 10.94,
+            "rss_ratio": 5.42,
+            "rss_saved_mb": 257.26
+          },
+          "t2": {
+            "threads": 2,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 2,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2493.578,
+                "load_ms": 7.376,
+                "first_infer_ms": 2.046,
+                "in_process_ttfi_ms": 2503.0
+              },
+              "cold_mem_mb": {
+                "rss_mb": 315.05,
+                "peak_rss_mb": 315.05,
+                "pagefile_mb": 1144.68,
+                "peak_pagefile_mb": 1144.69
+              },
+              "final_mem_mb": {
+                "rss_mb": 315.07,
+                "peak_rss_mb": 315.07,
+                "pagefile_mb": 1144.68,
+                "peak_pagefile_mb": 1144.69
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.1284,
+                "p95": 0.356,
+                "p99": 0.5529,
+                "mean": 0.1517,
+                "min": 0.0664,
+                "throughput_sps": 7785.1
+              },
+              "cold_ttfi_wall_ms": 2561.63
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 2,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 150.563,
+                "load_ms": 30.14,
+                "first_infer_ms": 0.445,
+                "in_process_ttfi_ms": 181.148
+              },
+              "cold_mem_mb": {
+                "rss_mb": 59.02,
+                "peak_rss_mb": 59.02,
+                "pagefile_mb": 455.51,
+                "peak_pagefile_mb": 455.57
+              },
+              "final_mem_mb": {
+                "rss_mb": 59.06,
+                "peak_rss_mb": 59.06,
+                "pagefile_mb": 455.51,
+                "peak_pagefile_mb": 455.57
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.0316,
+                "p95": 0.0536,
+                "p99": 0.0972,
+                "mean": 0.0349,
+                "min": 0.0224,
+                "throughput_sps": 31645.6
+              },
+              "cold_ttfi_wall_ms": 244.88
+            },
+            "speedup_p50": 4.06,
+            "per_active_param_speedup": 4.06,
+            "cold_speedup": 10.46,
+            "rss_ratio": 5.33,
+            "rss_saved_mb": 256.01
+          }
+        },
+        "cold_summary": {
+          "trials": 3,
+          "pytorch_ttfi_ms": 2528.73,
+          "ort_ttfi_ms": 227.75,
+          "cold_speedup": 11.1,
+          "pytorch_peak_rss_mb": 315.4,
+          "ort_peak_rss_mb": 59.06,
+          "rss_ratio": 5.34,
+          "rss_saved_mb": 256.34
+        }
+      },
+      {
+        "model_id": "tank_battle_fs4",
+        "label": "Tank Battle FrameStack",
+        "arch_family": "ResMLP + FrameStack(4)",
+        "graph_file": "tank_battle_fs4_studio.graph.json",
+        "tier": "small",
+        "artifact_dir": "artifacts/showcases/speed_benchmark/runtime/tank_battle_fs4",
+        "graph_nodes": 13,
+        "graph_edges": 14,
+        "input_dim": 224,
+        "temporal_mode": "frame_stack",
+        "is_stateful": false,
+        "is_v3_dag": false,
+        "is_macro_moe": false,
+        "total_params": 58974,
+        "active_params": 58974,
+        "onnx_size_mb": 0.234,
+        "pt_size_mb": 0.236,
+        "build_export_s": 0.533,
+        "parity": {
+          "max_abs_diff": 2.384e-07,
+          "parity_ok": true,
+          "tolerance": 0.0001,
+          "checked": "4 samples across heads"
+        },
+        "by_threads": {
+          "t1": {
+            "threads": 1,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 1,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2346.115,
+                "load_ms": 9.816,
+                "first_infer_ms": 1.996,
+                "in_process_ttfi_ms": 2357.926
+              },
+              "cold_mem_mb": {
+                "rss_mb": 316.26,
+                "peak_rss_mb": 316.26,
+                "pagefile_mb": 1145.65,
+                "peak_pagefile_mb": 1145.65
+              },
+              "final_mem_mb": {
+                "rss_mb": 316.28,
+                "peak_rss_mb": 316.28,
+                "pagefile_mb": 1145.65,
+                "peak_pagefile_mb": 1145.65
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.1855,
+                "p95": 0.3037,
+                "p99": 0.3981,
+                "mean": 0.2018,
+                "min": 0.1761,
+                "throughput_sps": 5390.8
+              },
+              "cold_ttfi_wall_ms": 2413.67
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 1,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 157.032,
+                "load_ms": 21.755,
+                "first_infer_ms": 0.437,
+                "in_process_ttfi_ms": 179.224
+              },
+              "cold_mem_mb": {
+                "rss_mb": 58.45,
+                "peak_rss_mb": 58.45,
+                "pagefile_mb": 455.52,
+                "peak_pagefile_mb": 455.53
+              },
+              "final_mem_mb": {
+                "rss_mb": 58.51,
+                "peak_rss_mb": 58.51,
+                "pagefile_mb": 455.52,
+                "peak_pagefile_mb": 455.53
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.0403,
+                "p95": 0.06,
+                "p99": 0.0862,
+                "mean": 0.0429,
+                "min": 0.0383,
+                "throughput_sps": 24783.2
+              },
+              "cold_ttfi_wall_ms": 249.74
+            },
+            "speedup_p50": 4.6,
+            "per_active_param_speedup": 4.6,
+            "cold_speedup": 9.66,
+            "rss_ratio": 5.41,
+            "rss_saved_mb": 257.77
+          },
+          "t2": {
+            "threads": 2,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 2,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2381.049,
+                "load_ms": 10.575,
+                "first_infer_ms": 1.713,
+                "in_process_ttfi_ms": 2393.337
+              },
+              "cold_mem_mb": {
+                "rss_mb": 315.16,
+                "peak_rss_mb": 315.16,
+                "pagefile_mb": 1144.64,
+                "peak_pagefile_mb": 1144.64
+              },
+              "final_mem_mb": {
+                "rss_mb": 315.18,
+                "peak_rss_mb": 315.18,
+                "pagefile_mb": 1144.64,
+                "peak_pagefile_mb": 1144.64
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.1831,
+                "p95": 0.3238,
+                "p99": 0.5325,
+                "mean": 0.1943,
+                "min": 0.1047,
+                "throughput_sps": 5463.0
+              },
+              "cold_ttfi_wall_ms": 2457.28
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 2,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 138.709,
+                "load_ms": 32.533,
+                "first_infer_ms": 0.451,
+                "in_process_ttfi_ms": 171.693
+              },
+              "cold_mem_mb": {
+                "rss_mb": 59.04,
+                "peak_rss_mb": 59.04,
+                "pagefile_mb": 455.47,
+                "peak_pagefile_mb": 455.48
+              },
+              "final_mem_mb": {
+                "rss_mb": 59.09,
+                "peak_rss_mb": 59.09,
+                "pagefile_mb": 455.47,
+                "peak_pagefile_mb": 455.48
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.04,
+                "p95": 0.0431,
+                "p99": 0.0453,
+                "mean": 0.0405,
+                "min": 0.0391,
+                "throughput_sps": 25000.0
+              },
+              "cold_ttfi_wall_ms": 237.15
+            },
+            "speedup_p50": 4.58,
+            "per_active_param_speedup": 4.58,
+            "cold_speedup": 10.36,
+            "rss_ratio": 5.33,
+            "rss_saved_mb": 256.09
+          }
+        },
+        "cold_summary": {
+          "trials": 3,
+          "pytorch_ttfi_ms": 2426.76,
+          "ort_ttfi_ms": 236.29,
+          "cold_speedup": 10.27,
+          "pytorch_peak_rss_mb": 316.28,
+          "ort_peak_rss_mb": 59.09,
+          "rss_ratio": 5.35,
+          "rss_saved_mb": 257.19
+        }
+      },
+      {
+        "model_id": "tank_battle_gru",
+        "label": "Tank Battle Stateful GRU",
+        "arch_family": "ResMLP + Stateful GRU",
+        "graph_file": "tank_battle_gru_studio.graph.json",
+        "tier": "small",
+        "artifact_dir": "artifacts/showcases/speed_benchmark/runtime/tank_battle_gru",
+        "graph_nodes": 14,
+        "graph_edges": 17,
+        "input_dim": 56,
+        "temporal_mode": "gru",
+        "is_stateful": true,
+        "is_v3_dag": false,
+        "is_macro_moe": false,
+        "total_params": 85207,
+        "active_params": 85207,
+        "onnx_size_mb": 0.331,
+        "pt_size_mb": 0.335,
+        "build_export_s": 0.547,
+        "parity": {
+          "max_abs_diff": 3.651e-07,
+          "parity_ok": true,
+          "tolerance": 0.0001,
+          "checked": "5-step stateful rollout + hidden/cache tensor"
+        },
+        "by_threads": {
+          "t1": {
+            "threads": 1,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 1,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2336.252,
+                "load_ms": 8.287,
+                "first_infer_ms": 1.992,
+                "in_process_ttfi_ms": 2346.531
+              },
+              "cold_mem_mb": {
+                "rss_mb": 317.57,
+                "peak_rss_mb": 317.57,
+                "pagefile_mb": 1146.38,
+                "peak_pagefile_mb": 1146.38
+              },
+              "final_mem_mb": {
+                "rss_mb": 317.58,
+                "peak_rss_mb": 317.58,
+                "pagefile_mb": 1146.38,
+                "peak_pagefile_mb": 1146.38
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.2437,
+                "p95": 0.367,
+                "p99": 0.5582,
+                "mean": 0.2549,
+                "min": 0.1444,
+                "throughput_sps": 4104.2
+              },
+              "cold_ttfi_wall_ms": 2399.92
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 1,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 157.503,
+                "load_ms": 24.213,
+                "first_infer_ms": 0.563,
+                "in_process_ttfi_ms": 182.279
+              },
+              "cold_mem_mb": {
+                "rss_mb": 58.52,
+                "peak_rss_mb": 58.52,
+                "pagefile_mb": 455.51,
+                "peak_pagefile_mb": 455.56
+              },
+              "final_mem_mb": {
+                "rss_mb": 58.58,
+                "peak_rss_mb": 58.58,
+                "pagefile_mb": 455.51,
+                "peak_pagefile_mb": 455.56
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.0564,
+                "p95": 0.0599,
+                "p99": 0.0651,
+                "mean": 0.0579,
+                "min": 0.0547,
+                "throughput_sps": 17730.5
+              },
+              "cold_ttfi_wall_ms": 242.31
+            },
+            "speedup_p50": 4.32,
+            "per_active_param_speedup": 4.32,
+            "cold_speedup": 9.9,
+            "rss_ratio": 5.42,
+            "rss_saved_mb": 259.0
+          },
+          "t2": {
+            "threads": 2,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 2,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2392.437,
+                "load_ms": 9.059,
+                "first_infer_ms": 2.882,
+                "in_process_ttfi_ms": 2404.378
+              },
+              "cold_mem_mb": {
+                "rss_mb": 316.71,
+                "peak_rss_mb": 316.71,
+                "pagefile_mb": 1145.8,
+                "peak_pagefile_mb": 1145.8
+              },
+              "final_mem_mb": {
+                "rss_mb": 316.72,
+                "peak_rss_mb": 316.72,
+                "pagefile_mb": 1145.8,
+                "peak_pagefile_mb": 1145.8
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.2516,
+                "p95": 0.4235,
+                "p99": 0.7123,
+                "mean": 0.2755,
+                "min": 0.1534,
+                "throughput_sps": 3974.6
+              },
+              "cold_ttfi_wall_ms": 2465.35
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 2,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 156.828,
+                "load_ms": 31.591,
+                "first_infer_ms": 0.522,
+                "in_process_ttfi_ms": 188.942
+              },
+              "cold_mem_mb": {
+                "rss_mb": 59.55,
+                "peak_rss_mb": 59.55,
+                "pagefile_mb": 455.84,
+                "peak_pagefile_mb": 455.86
+              },
+              "final_mem_mb": {
+                "rss_mb": 59.6,
+                "peak_rss_mb": 59.6,
+                "pagefile_mb": 455.84,
+                "peak_pagefile_mb": 455.86
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.0581,
+                "p95": 0.0781,
+                "p99": 0.1274,
+                "mean": 0.0618,
+                "min": 0.056,
+                "throughput_sps": 17211.7
+              },
+              "cold_ttfi_wall_ms": 262.01
+            },
+            "speedup_p50": 4.33,
+            "per_active_param_speedup": 4.33,
+            "cold_speedup": 9.41,
+            "rss_ratio": 5.31,
+            "rss_saved_mb": 257.12
+          }
+        },
+        "cold_summary": {
+          "trials": 3,
+          "pytorch_ttfi_ms": 2452.18,
+          "ort_ttfi_ms": 223.8,
+          "cold_speedup": 10.96,
+          "pytorch_peak_rss_mb": 317.58,
+          "ort_peak_rss_mb": 59.6,
+          "rss_ratio": 5.33,
+          "rss_saved_mb": 257.98
+        }
+      },
+      {
+        "model_id": "bench_causal_tcn",
+        "label": "Streaming CausalTCN",
+        "arch_family": "ResMLP + Dilated CausalTCN",
+        "graph_file": "bench_causal_tcn.graph.json",
+        "tier": "small",
+        "artifact_dir": "artifacts/showcases/speed_benchmark/runtime/bench_causal_tcn",
+        "graph_nodes": 14,
+        "graph_edges": 17,
+        "input_dim": 64,
+        "temporal_mode": "causal_tcn",
+        "is_stateful": true,
+        "is_v3_dag": false,
+        "is_macro_moe": false,
+        "total_params": 118961,
+        "active_params": 118961,
+        "onnx_size_mb": 0.472,
+        "pt_size_mb": 0.471,
+        "build_export_s": 0.649,
+        "parity": {
+          "max_abs_diff": 1.118e-06,
+          "parity_ok": true,
+          "tolerance": 0.0001,
+          "checked": "5-step stateful rollout + hidden/cache tensor"
+        },
+        "by_threads": {
+          "t1": {
+            "threads": 1,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 1,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2019.642,
+                "load_ms": 9.147,
+                "first_infer_ms": 1.67,
+                "in_process_ttfi_ms": 2030.459
+              },
+              "cold_mem_mb": {
+                "rss_mb": 316.25,
+                "peak_rss_mb": 316.25,
+                "pagefile_mb": 1144.29,
+                "peak_pagefile_mb": 1144.29
+              },
+              "final_mem_mb": {
+                "rss_mb": 316.27,
+                "peak_rss_mb": 316.27,
+                "pagefile_mb": 1144.29,
+                "peak_pagefile_mb": 1144.29
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.4974,
+                "p95": 0.7888,
+                "p99": 1.2703,
+                "mean": 0.5585,
+                "min": 0.468,
+                "throughput_sps": 2010.7
+              },
+              "cold_ttfi_wall_ms": 2085.5
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 1,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 112.8,
+                "load_ms": 21.153,
+                "first_infer_ms": 3.878,
+                "in_process_ttfi_ms": 137.832
+              },
+              "cold_mem_mb": {
+                "rss_mb": 58.99,
+                "peak_rss_mb": 58.99,
+                "pagefile_mb": 455.72,
+                "peak_pagefile_mb": 455.73
+              },
+              "final_mem_mb": {
+                "rss_mb": 59.07,
+                "peak_rss_mb": 59.07,
+                "pagefile_mb": 455.72,
+                "peak_pagefile_mb": 455.73
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.0618,
+                "p95": 0.0815,
+                "p99": 0.1224,
+                "mean": 0.066,
+                "min": 0.0589,
+                "throughput_sps": 16181.2
+              },
+              "cold_ttfi_wall_ms": 192.26
+            },
+            "speedup_p50": 8.05,
+            "per_active_param_speedup": 8.05,
+            "cold_speedup": 10.85,
+            "rss_ratio": 5.35,
+            "rss_saved_mb": 257.2
+          },
+          "t2": {
+            "threads": 2,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 2,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2013.926,
+                "load_ms": 9.295,
+                "first_infer_ms": 3.503,
+                "in_process_ttfi_ms": 2026.724
+              },
+              "cold_mem_mb": {
+                "rss_mb": 316.98,
+                "peak_rss_mb": 316.98,
+                "pagefile_mb": 1145.15,
+                "peak_pagefile_mb": 1145.15
+              },
+              "final_mem_mb": {
+                "rss_mb": 317.0,
+                "peak_rss_mb": 317.0,
+                "pagefile_mb": 1145.15,
+                "peak_pagefile_mb": 1145.15
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.5833,
+                "p95": 1.3142,
+                "p99": 1.9894,
+                "mean": 0.7162,
+                "min": 0.484,
+                "throughput_sps": 1714.4
+              },
+              "cold_ttfi_wall_ms": 2091.59
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 2,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 137.449,
+                "load_ms": 34.935,
+                "first_infer_ms": 0.597,
+                "in_process_ttfi_ms": 172.981
+              },
+              "cold_mem_mb": {
+                "rss_mb": 60.3,
+                "peak_rss_mb": 60.3,
+                "pagefile_mb": 456.51,
+                "peak_pagefile_mb": 456.51
+              },
+              "final_mem_mb": {
+                "rss_mb": 60.4,
+                "peak_rss_mb": 60.4,
+                "pagefile_mb": 456.51,
+                "peak_pagefile_mb": 456.51
+              },
+              "latency_ms": {
+                "n_iters": 500,
+                "p50": 0.0653,
+                "p95": 0.0902,
+                "p99": 0.1562,
+                "mean": 0.0699,
+                "min": 0.0611,
+                "throughput_sps": 15325.7
+              },
+              "cold_ttfi_wall_ms": 239.82
+            },
+            "speedup_p50": 8.93,
+            "per_active_param_speedup": 8.93,
+            "cold_speedup": 8.72,
+            "rss_ratio": 5.25,
+            "rss_saved_mb": 256.6
+          }
+        },
+        "cold_summary": {
+          "trials": 3,
+          "pytorch_ttfi_ms": 2085.5,
+          "ort_ttfi_ms": 199.53,
+          "cold_speedup": 10.45,
+          "pytorch_peak_rss_mb": 317.0,
+          "ort_peak_rss_mb": 60.4,
+          "rss_ratio": 5.25,
+          "rss_saved_mb": 256.6
+        }
+      },
+      {
+        "model_id": "bench_swiglu_traj_2m",
+        "label": "SwiGLU-Res Trajectory 2L",
+        "arch_family": "SwiGLU-Res + 8x15 Trajectory",
+        "graph_file": "bench_swiglu_traj_2m.graph.json",
+        "tier": "medium",
+        "artifact_dir": "artifacts/showcases/speed_benchmark/runtime/bench_swiglu_traj_2m",
+        "graph_nodes": 14,
+        "graph_edges": 13,
+        "input_dim": 470,
+        "temporal_mode": "none",
+        "is_stateful": false,
+        "is_v3_dag": false,
+        "is_macro_moe": false,
+        "total_params": 2590400,
+        "active_params": 2590400,
+        "onnx_size_mb": 9.887,
+        "pt_size_mb": 9.898,
+        "build_export_s": 0.929,
+        "parity": {
+          "max_abs_diff": 2.384e-06,
+          "parity_ok": true,
+          "tolerance": 0.0001,
+          "checked": "4 samples across heads"
+        },
+        "by_threads": {
+          "t1": {
+            "threads": 1,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 1,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2004.848,
+                "load_ms": 29.455,
+                "first_infer_ms": 3.666,
+                "in_process_ttfi_ms": 2037.969
+              },
+              "cold_mem_mb": {
+                "rss_mb": 334.19,
+                "peak_rss_mb": 334.19,
+                "pagefile_mb": 1143.86,
+                "peak_pagefile_mb": 1143.86
+              },
+              "final_mem_mb": {
+                "rss_mb": 334.2,
+                "peak_rss_mb": 334.2,
+                "pagefile_mb": 1143.86,
+                "peak_pagefile_mb": 1143.86
+              },
+              "latency_ms": {
+                "n_iters": 300,
+                "p50": 0.3949,
+                "p95": 0.6805,
+                "p99": 1.6584,
+                "mean": 0.4519,
+                "min": 0.3108,
+                "throughput_sps": 2532.3
+              },
+              "cold_ttfi_wall_ms": 2092.08
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 1,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 128.212,
+                "load_ms": 36.824,
+                "first_infer_ms": 1.005,
+                "in_process_ttfi_ms": 166.041
+              },
+              "cold_mem_mb": {
+                "rss_mb": 68.87,
+                "peak_rss_mb": 68.87,
+                "pagefile_mb": 465.68,
+                "peak_pagefile_mb": 467.4
+              },
+              "final_mem_mb": {
+                "rss_mb": 68.91,
+                "peak_rss_mb": 68.91,
+                "pagefile_mb": 465.68,
+                "peak_pagefile_mb": 467.4
+              },
+              "latency_ms": {
+                "n_iters": 300,
+                "p50": 0.2522,
+                "p95": 0.3902,
+                "p99": 0.5113,
+                "mean": 0.2698,
+                "min": 0.2103,
+                "throughput_sps": 3964.3
+              },
+              "cold_ttfi_wall_ms": 216.3
+            },
+            "speedup_p50": 1.57,
+            "per_active_param_speedup": 1.57,
+            "cold_speedup": 9.67,
+            "rss_ratio": 4.85,
+            "rss_saved_mb": 265.29
+          },
+          "t2": {
+            "threads": 2,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 2,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 1996.391,
+                "load_ms": 23.663,
+                "first_infer_ms": 3.145,
+                "in_process_ttfi_ms": 2023.199
+              },
+              "cold_mem_mb": {
+                "rss_mb": 335.92,
+                "peak_rss_mb": 335.92,
+                "pagefile_mb": 1145.38,
+                "peak_pagefile_mb": 1145.38
+              },
+              "final_mem_mb": {
+                "rss_mb": 335.93,
+                "peak_rss_mb": 335.93,
+                "pagefile_mb": 1145.38,
+                "peak_pagefile_mb": 1145.38
+              },
+              "latency_ms": {
+                "n_iters": 300,
+                "p50": 0.2474,
+                "p95": 0.6248,
+                "p99": 1.0182,
+                "mean": 0.3063,
+                "min": 0.2204,
+                "throughput_sps": 4042.9
+              },
+              "cold_ttfi_wall_ms": 2077.34
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 2,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 120.114,
+                "load_ms": 33.657,
+                "first_infer_ms": 0.853,
+                "in_process_ttfi_ms": 154.623
+              },
+              "cold_mem_mb": {
+                "rss_mb": 69.65,
+                "peak_rss_mb": 69.65,
+                "pagefile_mb": 465.81,
+                "peak_pagefile_mb": 467.56
+              },
+              "final_mem_mb": {
+                "rss_mb": 69.69,
+                "peak_rss_mb": 69.69,
+                "pagefile_mb": 465.81,
+                "peak_pagefile_mb": 467.56
+              },
+              "latency_ms": {
+                "n_iters": 300,
+                "p50": 0.1733,
+                "p95": 0.5868,
+                "p99": 1.041,
+                "mean": 0.2499,
+                "min": 0.1447,
+                "throughput_sps": 5770.3
+              },
+              "cold_ttfi_wall_ms": 206.75
+            },
+            "speedup_p50": 1.43,
+            "per_active_param_speedup": 1.43,
+            "cold_speedup": 10.05,
+            "rss_ratio": 4.82,
+            "rss_saved_mb": 266.24
+          }
+        },
+        "cold_summary": {
+          "trials": 3,
+          "pytorch_ttfi_ms": 2038.52,
+          "ort_ttfi_ms": 216.3,
+          "cold_speedup": 9.42,
+          "pytorch_peak_rss_mb": 335.93,
+          "ort_peak_rss_mb": 69.69,
+          "rss_ratio": 4.82,
+          "rss_saved_mb": 266.24
+        }
+      },
+      {
+        "model_id": "v3_looped_12m",
+        "label": "v3 Looped Reasoner",
+        "arch_family": "BidirCNN + CrossAttn + Looped(6R)",
+        "graph_file": "v3_looped_reasoner_12m.graph.json",
+        "tier": "large",
+        "artifact_dir": "artifacts/showcases/speed_benchmark/runtime/v3_looped_12m",
+        "graph_nodes": 29,
+        "graph_edges": 35,
+        "input_dim": 1994,
+        "temporal_mode": "none",
+        "is_stateful": false,
+        "is_v3_dag": true,
+        "is_macro_moe": false,
+        "total_params": 12802332,
+        "active_params": 12802332,
+        "onnx_size_mb": 48.999,
+        "pt_size_mb": 48.975,
+        "build_export_s": 2.023,
+        "parity": {
+          "max_abs_diff": 4.768e-06,
+          "parity_ok": true,
+          "tolerance": 0.0001,
+          "checked": "4 samples across heads"
+        },
+        "by_threads": {
+          "t1": {
+            "threads": 1,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 1,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2111.996,
+                "load_ms": 143.112,
+                "first_infer_ms": 24.36,
+                "in_process_ttfi_ms": 2279.469
+              },
+              "cold_mem_mb": {
+                "rss_mb": 420.97,
+                "peak_rss_mb": 420.97,
+                "pagefile_mb": 1280.54,
+                "peak_pagefile_mb": 1280.54
+              },
+              "final_mem_mb": {
+                "rss_mb": 392.78,
+                "peak_rss_mb": 421.3,
+                "pagefile_mb": 1216.35,
+                "peak_pagefile_mb": 1280.54
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 18.5518,
+                "p95": 30.7676,
+                "p99": 39.255,
+                "mean": 21.1697,
+                "min": 14.7115,
+                "throughput_sps": 53.9
+              },
+              "cold_ttfi_wall_ms": 2332.14
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 1,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 118.368,
+                "load_ms": 521.207,
+                "first_infer_ms": 14.599,
+                "in_process_ttfi_ms": 654.174
+              },
+              "cold_mem_mb": {
+                "rss_mb": 124.03,
+                "peak_rss_mb": 130.89,
+                "pagefile_mb": 520.38,
+                "peak_pagefile_mb": 530.49
+              },
+              "final_mem_mb": {
+                "rss_mb": 124.05,
+                "peak_rss_mb": 130.89,
+                "pagefile_mb": 520.38,
+                "peak_pagefile_mb": 530.49
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 9.5169,
+                "p95": 12.2069,
+                "p99": 15.477,
+                "mean": 9.9994,
+                "min": 8.4392,
+                "throughput_sps": 105.1
+              },
+              "cold_ttfi_wall_ms": 726.96
+            },
+            "speedup_p50": 1.95,
+            "per_active_param_speedup": 1.95,
+            "cold_speedup": 3.21,
+            "rss_ratio": 3.22,
+            "rss_saved_mb": 290.41
+          },
+          "t2": {
+            "threads": 2,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 2,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2080.687,
+                "load_ms": 141.976,
+                "first_infer_ms": 30.98,
+                "in_process_ttfi_ms": 2253.642
+              },
+              "cold_mem_mb": {
+                "rss_mb": 401.5,
+                "peak_rss_mb": 422.7,
+                "pagefile_mb": 1266.96,
+                "peak_pagefile_mb": 1293.95
+              },
+              "final_mem_mb": {
+                "rss_mb": 376.48,
+                "peak_rss_mb": 422.7,
+                "pagefile_mb": 1206.41,
+                "peak_pagefile_mb": 1293.95
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 16.3718,
+                "p95": 23.5339,
+                "p99": 29.1299,
+                "mean": 17.3399,
+                "min": 11.8107,
+                "throughput_sps": 61.1
+              },
+              "cold_ttfi_wall_ms": 2306.42
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 2,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 146.206,
+                "load_ms": 533.768,
+                "first_infer_ms": 8.796,
+                "in_process_ttfi_ms": 688.77
+              },
+              "cold_mem_mb": {
+                "rss_mb": 125.15,
+                "peak_rss_mb": 132.05,
+                "pagefile_mb": 520.83,
+                "peak_pagefile_mb": 530.87
+              },
+              "final_mem_mb": {
+                "rss_mb": 125.18,
+                "peak_rss_mb": 132.05,
+                "pagefile_mb": 520.83,
+                "peak_pagefile_mb": 530.87
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 7.438,
+                "p95": 12.3907,
+                "p99": 15.197,
+                "mean": 8.2336,
+                "min": 6.5567,
+                "throughput_sps": 134.4
+              },
+              "cold_ttfi_wall_ms": 761.24
+            },
+            "speedup_p50": 2.2,
+            "per_active_param_speedup": 2.2,
+            "cold_speedup": 3.03,
+            "rss_ratio": 3.2,
+            "rss_saved_mb": 290.65
+          }
+        },
+        "cold_summary": {
+          "trials": 3,
+          "pytorch_ttfi_ms": 2177.14,
+          "ort_ttfi_ms": 722.98,
+          "cold_speedup": 3.01,
+          "pytorch_peak_rss_mb": 422.7,
+          "ort_peak_rss_mb": 132.05,
+          "rss_ratio": 3.2,
+          "rss_saved_mb": 290.65
+        }
+      },
+      {
+        "model_id": "v3_micro_moe_38m",
+        "label": "v3 Micro FFN-MoE",
+        "arch_family": "Looped(6R) + Sparse MoE (8E/K2)",
+        "graph_file": "v3_sparse_micro_moe_38m.graph.json",
+        "tier": "large",
+        "artifact_dir": "artifacts/showcases/speed_benchmark/runtime/v3_micro_moe_38m",
+        "graph_nodes": 29,
+        "graph_edges": 35,
+        "input_dim": 1994,
+        "temporal_mode": "none",
+        "is_stateful": false,
+        "is_v3_dag": true,
+        "is_macro_moe": false,
+        "total_params": 38598312,
+        "active_params": 19723944,
+        "onnx_size_mb": 147.462,
+        "pt_size_mb": 147.373,
+        "build_export_s": 3.425,
+        "parity": {
+          "max_abs_diff": 1.049e-05,
+          "parity_ok": true,
+          "tolerance": 0.0001,
+          "checked": "4 samples across heads"
+        },
+        "by_threads": {
+          "t1": {
+            "threads": 1,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 1,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 1922.323,
+                "load_ms": 242.787,
+                "first_infer_ms": 191.368,
+                "in_process_ttfi_ms": 2356.479
+              },
+              "cold_mem_mb": {
+                "rss_mb": 620.78,
+                "peak_rss_mb": 620.89,
+                "pagefile_mb": 1666.65,
+                "peak_pagefile_mb": 1667.02
+              },
+              "final_mem_mb": {
+                "rss_mb": 492.15,
+                "peak_rss_mb": 621.6,
+                "pagefile_mb": 1410.15,
+                "peak_pagefile_mb": 1667.02
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 42.3603,
+                "p95": 55.2816,
+                "p99": 71.3507,
+                "mean": 43.6899,
+                "min": 35.1266,
+                "throughput_sps": 23.6
+              },
+              "cold_ttfi_wall_ms": 2431.85
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 1,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 131.599,
+                "load_ms": 512.141,
+                "first_infer_ms": 34.492,
+                "in_process_ttfi_ms": 678.232
+              },
+              "cold_mem_mb": {
+                "rss_mb": 229.8,
+                "peak_rss_mb": 247.3,
+                "pagefile_mb": 626.44,
+                "peak_pagefile_mb": 648.39
+              },
+              "final_mem_mb": {
+                "rss_mb": 237.23,
+                "peak_rss_mb": 247.3,
+                "pagefile_mb": 642.48,
+                "peak_pagefile_mb": 648.39
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 48.4227,
+                "p95": 75.6698,
+                "p99": 86.7872,
+                "mean": 49.4734,
+                "min": 28.8513,
+                "throughput_sps": 20.7
+              },
+              "cold_ttfi_wall_ms": 746.63
+            },
+            "speedup_p50": 0.87,
+            "per_active_param_speedup": 0.87,
+            "cold_speedup": 3.26,
+            "rss_ratio": 2.51,
+            "rss_saved_mb": 374.3
+          },
+          "t2": {
+            "threads": 2,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 2,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 4602.026,
+                "load_ms": 702.726,
+                "first_infer_ms": 610.161,
+                "in_process_ttfi_ms": 5914.913
+              },
+              "cold_mem_mb": {
+                "rss_mb": 615.66,
+                "peak_rss_mb": 615.99,
+                "pagefile_mb": 1671.38,
+                "peak_pagefile_mb": 1676.64
+              },
+              "final_mem_mb": {
+                "rss_mb": 175.48,
+                "peak_rss_mb": 618.03,
+                "pagefile_mb": 1415.56,
+                "peak_pagefile_mb": 1680.94
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 251.2808,
+                "p95": 540.2078,
+                "p99": 664.7563,
+                "mean": 265.1495,
+                "min": 39.2868,
+                "throughput_sps": 4.0
+              },
+              "cold_ttfi_wall_ms": 6103.15
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 2,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 430.164,
+                "load_ms": 1238.138,
+                "first_infer_ms": 137.464,
+                "in_process_ttfi_ms": 1805.766
+              },
+              "cold_mem_mb": {
+                "rss_mb": 230.26,
+                "peak_rss_mb": 248.17,
+                "pagefile_mb": 626.12,
+                "peak_pagefile_mb": 648.47
+              },
+              "final_mem_mb": {
+                "rss_mb": 238.35,
+                "peak_rss_mb": 248.17,
+                "pagefile_mb": 642.16,
+                "peak_pagefile_mb": 648.47
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 26.0305,
+                "p95": 31.929,
+                "p99": 40.4033,
+                "mean": 26.7672,
+                "min": 21.6589,
+                "throughput_sps": 38.4
+              },
+              "cold_ttfi_wall_ms": 2094.25
+            },
+            "speedup_p50": 9.65,
+            "per_active_param_speedup": 9.65,
+            "cold_speedup": 2.91,
+            "rss_ratio": 2.49,
+            "rss_saved_mb": 369.86
+          }
+        },
+        "cold_summary": {
+          "trials": 3,
+          "pytorch_ttfi_ms": 2453.75,
+          "ort_ttfi_ms": 746.63,
+          "cold_speedup": 3.29,
+          "pytorch_peak_rss_mb": 621.6,
+          "ort_peak_rss_mb": 248.17,
+          "rss_ratio": 2.5,
+          "rss_saved_mb": 373.43
+        }
+      },
+      {
+        "model_id": "v3_macro_moe_75m",
+        "label": "v3 5+1 Macro-MoE",
+        "arch_family": "5+1 Subgraph Sparse Macro-MoE",
+        "graph_file": "v3_macro_moe_5plus1_75m.graph.json",
+        "tier": "large",
+        "artifact_dir": "artifacts/showcases/speed_benchmark/runtime/v3_macro_moe_75m",
+        "graph_nodes": 55,
+        "graph_edges": 106,
+        "input_dim": 1999,
+        "temporal_mode": "none",
+        "is_stateful": false,
+        "is_v3_dag": true,
+        "is_macro_moe": true,
+        "total_params": 75524481,
+        "active_params": 33272405,
+        "onnx_size_mb": 282.546,
+        "pt_size_mb": 288.627,
+        "build_export_s": 9.527,
+        "parity": {
+          "max_abs_diff": 9.537e-06,
+          "parity_ok": true,
+          "tolerance": 0.0001,
+          "checked": "4 samples across heads"
+        },
+        "by_threads": {
+          "t1": {
+            "threads": 1,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 1,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 2006.994,
+                "load_ms": 666.372,
+                "first_infer_ms": 159.797,
+                "in_process_ttfi_ms": 2833.162
+              },
+              "cold_mem_mb": {
+                "rss_mb": 917.05,
+                "peak_rss_mb": 917.05,
+                "pagefile_mb": 1830.5,
+                "peak_pagefile_mb": 1830.5
+              },
+              "final_mem_mb": {
+                "rss_mb": 649.07,
+                "peak_rss_mb": 917.05,
+                "pagefile_mb": 1509.87,
+                "peak_pagefile_mb": 1830.5
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 35.7281,
+                "p95": 42.0559,
+                "p99": 50.3601,
+                "mean": 37.2574,
+                "min": 33.4476,
+                "throughput_sps": 28.0
+              },
+              "cold_ttfi_wall_ms": 2907.48
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 1,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 125.316,
+                "load_ms": 1950.515,
+                "first_infer_ms": 63.757,
+                "in_process_ttfi_ms": 2139.589
+              },
+              "cold_mem_mb": {
+                "rss_mb": 384.25,
+                "peak_rss_mb": 419.11,
+                "pagefile_mb": 782.37,
+                "peak_pagefile_mb": 821.25
+              },
+              "final_mem_mb": {
+                "rss_mb": 384.29,
+                "peak_rss_mb": 419.11,
+                "pagefile_mb": 784.38,
+                "peak_pagefile_mb": 821.25
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 65.0159,
+                "p95": 74.425,
+                "p99": 79.1486,
+                "mean": 65.5565,
+                "min": 58.5797,
+                "throughput_sps": 15.4
+              },
+              "cold_ttfi_wall_ms": 2196.18
+            },
+            "speedup_p50": 0.55,
+            "per_active_param_speedup": 1.25,
+            "cold_speedup": 1.32,
+            "rss_ratio": 2.19,
+            "rss_saved_mb": 497.94
+          },
+          "t2": {
+            "threads": 2,
+            "pytorch": {
+              "engine": "pytorch",
+              "threads": 2,
+              "torch_loaded": true,
+              "cold_breakdown_ms": {
+                "import_ms": 1925.432,
+                "load_ms": 649.32,
+                "first_infer_ms": 160.36,
+                "in_process_ttfi_ms": 2735.111
+              },
+              "cold_mem_mb": {
+                "rss_mb": 920.41,
+                "peak_rss_mb": 920.41,
+                "pagefile_mb": 1845.44,
+                "peak_pagefile_mb": 1845.44
+              },
+              "final_mem_mb": {
+                "rss_mb": 652.48,
+                "peak_rss_mb": 920.41,
+                "pagefile_mb": 1524.82,
+                "peak_pagefile_mb": 1845.44
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 33.0576,
+                "p95": 41.2202,
+                "p99": 43.6754,
+                "mean": 33.8993,
+                "min": 27.2287,
+                "throughput_sps": 30.3
+              },
+              "cold_ttfi_wall_ms": 2788.73
+            },
+            "ort": {
+              "engine": "ort",
+              "threads": 2,
+              "torch_loaded": false,
+              "cold_breakdown_ms": {
+                "import_ms": 118.59,
+                "load_ms": 2078.295,
+                "first_infer_ms": 54.353,
+                "in_process_ttfi_ms": 2251.237
+              },
+              "cold_mem_mb": {
+                "rss_mb": 384.64,
+                "peak_rss_mb": 419.62,
+                "pagefile_mb": 781.57,
+                "peak_pagefile_mb": 820.37
+              },
+              "final_mem_mb": {
+                "rss_mb": 384.74,
+                "peak_rss_mb": 419.62,
+                "pagefile_mb": 783.58,
+                "peak_pagefile_mb": 820.37
+              },
+              "latency_ms": {
+                "n_iters": 60,
+                "p50": 46.8637,
+                "p95": 52.1035,
+                "p99": 56.655,
+                "mean": 47.2017,
+                "min": 41.041,
+                "throughput_sps": 21.3
+              },
+              "cold_ttfi_wall_ms": 2309.71
+            },
+            "speedup_p50": 0.71,
+            "per_active_param_speedup": 1.61,
+            "cold_speedup": 1.21,
+            "rss_ratio": 2.19,
+            "rss_saved_mb": 500.79
+          }
+        },
+        "cold_summary": {
+          "trials": 3,
+          "pytorch_ttfi_ms": 2909.58,
+          "ort_ttfi_ms": 2231.79,
+          "cold_speedup": 1.3,
+          "pytorch_peak_rss_mb": 920.41,
+          "ort_peak_rss_mb": 419.62,
+          "rss_ratio": 2.19,
+          "rss_saved_mb": 500.79
+        }
+      }
+    ]
+  },
+  "track_b": {
+    "elapsed_s": 9.56,
+    "sweep": {
+      "unified_task_contract": {
+        "input_blocks": [
+          {
+            "name": "spatial_map",
+            "dim": 384,
+            "shape": "3x8x16"
+          },
+          {
+            "name": "temporal_telemetry",
+            "dim": 24
+          },
+          {
+            "name": "context_scalars",
+            "dim": 12
+          }
+        ],
+        "total_input_dim": 420,
+        "heads": [
+          "action (4-class)",
+          "control (2D continuous [-1, 1])"
+        ]
+      },
+      "topologies_count": 7,
+      "all_valid": true,
+      "all_parity_ok": true,
+      "worst_max_abs_diff": 4.768e-06,
+      "total_sweep_wall_ms": 3668.14,
+      "total_custom_nn_module_loc": 0,
+      "topologies": [
+        {
+          "id": "sweep_01_linear",
+          "label": "1. Linear Baseline",
+          "graph_file": "sweep_01_linear.graph.json",
+          "nodes": 12,
+          "edges": 13,
+          "temporal_mode": "none",
+          "total_params": 2526,
+          "active_params": 2526,
+          "solved_hidden_width": 0,
+          "avx2_width_aligned": true,
+          "onnx_size_kb": 21.85,
+          "validate_ms": 10.64,
+          "compile_solve_ms": 13.04,
+          "build_ms": 8.82,
+          "export_ms": 24.06,
+          "parity_ms": 11.7,
+          "total_ms": 68.26,
+          "max_abs_diff": 2.384e-07,
+          "parity_ok": true,
+          "custom_nn_module_loc": 0
+        },
+        {
+          "id": "sweep_02_resmlp",
+          "label": "2. Pre-LN ResMLP (AVX2 Budget)",
+          "graph_file": "sweep_02_resmlp.graph.json",
+          "nodes": 12,
+          "edges": 13,
+          "temporal_mode": "none",
+          "total_params": 86326,
+          "active_params": 86326,
+          "solved_hidden_width": 80,
+          "avx2_width_aligned": true,
+          "onnx_size_kb": 350.9,
+          "validate_ms": 249.57,
+          "compile_solve_ms": 440.75,
+          "build_ms": 1.71,
+          "export_ms": 32.14,
+          "parity_ms": 6.59,
+          "total_ms": 730.78,
+          "max_abs_diff": 5.96e-07,
+          "parity_ok": true,
+          "custom_nn_module_loc": 0
+        },
+        {
+          "id": "sweep_03_gru",
+          "label": "3. Stateful GRU (h_in/h_out)",
+          "graph_file": "sweep_03_gru.graph.json",
+          "nodes": 13,
+          "edges": 14,
+          "temporal_mode": "gru",
+          "total_params": 99534,
+          "active_params": 99534,
+          "solved_hidden_width": 72,
+          "avx2_width_aligned": true,
+          "onnx_size_kb": 404.0,
+          "validate_ms": 215.58,
+          "compile_solve_ms": 453.75,
+          "build_ms": 1.91,
+          "export_ms": 63.81,
+          "parity_ms": 11.16,
+          "total_ms": 746.21,
+          "max_abs_diff": 4.023e-07,
+          "parity_ok": true,
+          "custom_nn_module_loc": 0
+        },
+        {
+          "id": "sweep_04_causal_tcn",
+          "label": "4. Streaming CausalTCN (cache)",
+          "graph_file": "sweep_04_causal_tcn.graph.json",
+          "nodes": 13,
+          "edges": 14,
+          "temporal_mode": "causal_tcn",
+          "total_params": 104766,
+          "active_params": 104766,
+          "solved_hidden_width": 72,
+          "avx2_width_aligned": true,
+          "onnx_size_kb": 433.76,
+          "validate_ms": 214.97,
+          "compile_solve_ms": 448.91,
+          "build_ms": 2.05,
+          "export_ms": 67.15,
+          "parity_ms": 14.89,
+          "total_ms": 747.97,
+          "max_abs_diff": 1.49e-06,
+          "parity_ok": true,
+          "custom_nn_module_loc": 0
+        },
+        {
+          "id": "sweep_05_bidir_cnn_xattn",
+          "label": "5. BidirCNN + CrossAttn + Evid/MDN",
+          "graph_file": "sweep_05_bidir_cnn_xattn.graph.json",
+          "nodes": 13,
+          "edges": 14,
+          "temporal_mode": "none",
+          "total_params": 180292,
+          "active_params": 180292,
+          "solved_hidden_width": 64,
+          "avx2_width_aligned": true,
+          "onnx_size_kb": 817.58,
+          "validate_ms": 0.48,
+          "compile_solve_ms": 3.86,
+          "build_ms": 20.02,
+          "export_ms": 268.46,
+          "parity_ms": 102.96,
+          "total_ms": 395.77,
+          "max_abs_diff": 3.815e-06,
+          "parity_ok": true,
+          "custom_nn_module_loc": 0
+        },
+        {
+          "id": "sweep_06_looped_reasoner_r4",
+          "label": "6. Looped Reasoner (R=4, PonderNet)",
+          "graph_file": "sweep_06_looped_reasoner_r4.graph.json",
+          "nodes": 14,
+          "edges": 15,
+          "temporal_mode": "none",
+          "total_params": 300965,
+          "active_params": 300965,
+          "solved_hidden_width": 64,
+          "avx2_width_aligned": true,
+          "onnx_size_kb": 1333.29,
+          "validate_ms": 0.49,
+          "compile_solve_ms": 3.97,
+          "build_ms": 15.61,
+          "export_ms": 326.7,
+          "parity_ms": 98.67,
+          "total_ms": 445.44,
+          "max_abs_diff": 4.768e-06,
+          "parity_ok": true,
+          "custom_nn_module_loc": 0
+        },
+        {
+          "id": "sweep_07_sparse_micro_moe",
+          "label": "7. Sparse Micro-MoE (8E/K2, R=2)",
+          "graph_file": "sweep_07_sparse_micro_moe.graph.json",
+          "nodes": 14,
+          "edges": 15,
+          "temporal_mode": "none",
+          "total_params": 730285,
+          "active_params": 398509,
+          "solved_hidden_width": 64,
+          "avx2_width_aligned": true,
+          "onnx_size_kb": 3028.17,
+          "validate_ms": 0.63,
+          "compile_solve_ms": 6.13,
+          "build_ms": 21.93,
+          "export_ms": 382.21,
+          "parity_ms": 119.8,
+          "total_ms": 530.71,
+          "max_abs_diff": 4.768e-06,
+          "parity_ok": true,
+          "custom_nn_module_loc": 0
+        }
+      ]
+    },
+    "engineering_audit": {
+      "handwritten_pytorch": {
+        "audit": {
+          "file": "ref_handwritten_pytorch.py",
+          "physical_lines": 508,
+          "code_loc": 394,
+          "nn_module_classes": 10,
+          "nn_module_names": [
+            "SpatialChannelAttention",
+            "ResidualConvStage",
+            "HandwrittenBidirCNN",
+            "SwiGLUResBlock",
+            "ResMLPBlock",
+            "TabularLeafEncoder",
+            "CrossExpertAttention",
+            "HandwrittenEvidentialHead",
+            "HandwrittenStudentTMDNHead",
+            "HandwrittenMultiExpertNet"
+          ],
+          "other_classes": 1,
+          "functions_and_methods": 31,
+          "manual_shape_ops": 27,
+          "manual_slice_ops": 26,
+          "manual_buffers": 10,
+          "onnx_export_calls": 1,
+          "sections": [
+            {
+              "section": "Input Contract & Baked Z-Score Calibration",
+              "code_loc": 22
+            },
+            {
+              "section": "Bidirectional Multi-Scale 2D CNN Encoder",
+              "code_loc": 85
+            },
+            {
+              "section": "Tabular Leaf Encoders (SwiGLU-Res & Pre-LN ResMLP)",
+              "code_loc": 33
+            },
+            {
+              "section": "Cross-Expert Multi-Head Attention Convergence",
+              "code_loc": 31
+            },
+            {
+              "section": "Density-Aware Evidential Classification Head",
+              "code_loc": 38
+            },
+            {
+              "section": "Heavy-Tail Student-t MDN Continuous Head",
+              "code_loc": 16
+            },
+            {
+              "section": "Full DAG Assembly, ONNX Export & Parity Verification",
+              "code_loc": 53
+            },
+            {
+              "section": "Zero-PyTorch ONNX Runtime & Evidential/MDN Decoders",
+              "code_loc": 104
+            }
+          ]
+        },
+        "execution": {
+          "param_count": 180244,
+          "onnx_size_kb": 801.96,
+          "max_abs_diff": 2.861e-06,
+          "parity_ok": true,
+          "elapsed_ms": 722.08,
+          "sample_action": "advance",
+          "sample_control": [
+            0.417511,
+            0.031091
+          ]
+        },
+        "total_manual_shape_and_slice_ops": 53
+      },
+      "expertshell_declarative": {
+        "audit": {
+          "file": "ref_expertshell_declarative.py",
+          "physical_lines": 67,
+          "code_loc": 50,
+          "nn_module_classes": 0,
+          "nn_module_names": [],
+          "other_classes": 0,
+          "functions_and_methods": 1,
+          "manual_shape_ops": 0,
+          "manual_slice_ops": 4,
+          "manual_buffers": 0,
+          "onnx_export_calls": 0,
+          "sections": []
+        },
+        "execution": {
+          "param_count": 180292,
+          "onnx_size_kb": 817.58,
+          "max_abs_diff": 3.81e-06,
+          "parity_ok": true,
+          "elapsed_ms": 962.47,
+          "sample_action": "advance",
+          "sample_control": [
+            -0.149253,
+            -0.202894
+          ]
+        },
+        "graph_file": "sweep_05_bidir_cnn_xattn.graph.json",
+        "graph_nodes": 13,
+        "graph_edges": 14,
+        "graph_json_lines": 307,
+        "total_manual_shape_and_slice_ops": 4
+      },
+      "comparison": {
+        "python_code_loc_ratio": 7.88,
+        "python_code_loc_saved": 344,
+        "python_code_loc_reduction_pct": 87.3,
+        "nn_modules_eliminated": 10,
+        "shape_slice_ops_eliminated": 49,
+        "manual_buffers_eliminated": 10,
+        "topology_switch_python_changes_handwritten": "Rewrite model + ONNX wrapper + state/decoder (~60-100% of script)",
+        "topology_switch_python_changes_expertshell": "0 lines (swap .graph.json or edit node params)"
+      }
+    }
+  },
+  "total_elapsed_s": 203.21
+}

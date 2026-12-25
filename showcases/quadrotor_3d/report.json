@@ -1,0 +1,616 @@
+{
+  "showcase": "quadrotor_3d",
+  "title": "3D 6-DoF Quadrotor Drone Flight Control under Sudden Wind Gusts & Motor Degradation",
+  "elapsed_total_s": 976.82,
+  "physics": {
+    "state_dim": 17,
+    "integrator": "RK4_200Hz",
+    "dt_phys_s": 0.005,
+    "dt_ctrl_s": 0.01,
+    "substeps": 2,
+    "motor_tau_s": 0.03,
+    "motor_1_fault_drop_pct": -22.0
+  },
+  "dataset": {
+    "total_episodes": 136,
+    "total_transitions": 81160,
+    "total_sequences": 1142,
+    "seq_len": 128,
+    "dagger_rounds": 2
+  },
+  "models": {
+    "drone_resmlp_reactive": {
+      "label": "Small Dense ResMLP (21K, 1-step)",
+      "mode": "2d",
+      "graph_file": "graphs/drone_resmlp_reactive.graph.json",
+      "graph_valid": true,
+      "param_count": 21028,
+      "active_param_count": 21028,
+      "best_val_loss": 0.000796,
+      "best_epoch": 15,
+      "train_sec": 20.28,
+      "artifact_dir": "artifacts\\showcases\\quadrotor_3d\\drone_resmlp_reactive",
+      "onnx": {
+        "max_abs_diff": 1.1920928955078125e-07,
+        "parity_ok_1e4": true,
+        "rollout_steps_checked": 24,
+        "p50_ms": 0.0288,
+        "p95_ms": 0.0538,
+        "mean_ms": 0.0368,
+        "p50_us": 28.8,
+        "p95_us": 53.8,
+        "max_control_hz": 34782.6,
+        "meets_1ms_budget": true,
+        "meets_200hz_budget": true,
+        "onnx_size_kb": 89.1
+      },
+      "loop_telemetry": null,
+      "moe_telemetry": null,
+      "routing_weights": null
+    },
+    "drone_tcn_adaptive": {
+      "label": "CausalTCN Adaptive",
+      "mode": "seq",
+      "graph_file": "graphs/drone_tcn_adaptive.graph.json",
+      "graph_valid": true,
+      "param_count": 86500,
+      "active_param_count": 86500,
+      "best_val_loss": 0.000736,
+      "best_epoch": 48,
+      "train_sec": 83.74,
+      "artifact_dir": "artifacts\\showcases\\quadrotor_3d\\drone_tcn_adaptive",
+      "onnx": {
+        "max_abs_diff": 1.1920928955078125e-07,
+        "parity_ok_1e4": true,
+        "rollout_steps_checked": 24,
+        "p50_ms": 0.0526,
+        "p95_ms": 0.0559,
+        "mean_ms": 0.0532,
+        "p50_us": 52.6,
+        "p95_us": 55.9,
+        "max_control_hz": 19029.5,
+        "meets_1ms_budget": true,
+        "meets_200hz_budget": true,
+        "onnx_size_kb": 359.5
+      },
+      "loop_telemetry": null,
+      "moe_telemetry": null,
+      "routing_weights": null
+    },
+    "drone_gru_adaptive": {
+      "label": "GRU Adaptive",
+      "mode": "seq",
+      "graph_file": "graphs/drone_gru_adaptive.graph.json",
+      "graph_valid": true,
+      "param_count": 94420,
+      "active_param_count": 94420,
+      "best_val_loss": 0.000948,
+      "best_epoch": 34,
+      "train_sec": 77.61,
+      "artifact_dir": "artifacts\\showcases\\quadrotor_3d\\drone_gru_adaptive",
+      "onnx": {
+        "max_abs_diff": 2.384185791015625e-07,
+        "parity_ok_1e4": true,
+        "rollout_steps_checked": 24,
+        "p50_ms": 0.0376,
+        "p95_ms": 0.0526,
+        "mean_ms": 0.0414,
+        "p50_us": 37.6,
+        "p95_us": 52.6,
+        "max_control_hz": 26595.7,
+        "meets_1ms_budget": true,
+        "meets_200hz_budget": true,
+        "onnx_size_kb": 377.0
+      },
+      "loop_telemetry": null,
+      "moe_telemetry": null,
+      "routing_weights": null
+    },
+    "drone_v3_looped_attn": {
+      "label": "v3 Multi-Expert + Sparse MoE (6E/K2)",
+      "mode": "v3",
+      "graph_file": "graphs/drone_v3_looped_attn.graph.json",
+      "graph_valid": true,
+      "param_count": 125915,
+      "active_param_count": 84443,
+      "best_val_loss": 0.09228,
+      "best_epoch": 9,
+      "train_sec": 151.93,
+      "artifact_dir": "artifacts\\showcases\\quadrotor_3d\\drone_v3_looped_attn",
+      "onnx": {
+        "max_abs_diff": 1.7881393432617188e-07,
+        "parity_ok_1e4": true,
+        "rollout_steps_checked": 24,
+        "p50_ms": 0.1575,
+        "p95_ms": 0.3094,
+        "mean_ms": 0.1857,
+        "p50_us": 157.5,
+        "p95_us": 309.4,
+        "max_control_hz": 6351.2,
+        "meets_1ms_budget": true,
+        "meets_200hz_budget": true,
+        "onnx_size_kb": 605.6
+      },
+      "loop_telemetry": {
+        "conv_flight_control": {
+          "max_steps": 2,
+          "adaptive": false,
+          "mean_steps": 2.0,
+          "std_steps": 0.0
+        },
+        "moe_flight_reasoner": {
+          "max_steps": 2,
+          "adaptive": false,
+          "mean_steps": 2.0,
+          "std_steps": 0.0
+        }
+      },
+      "moe_telemetry": {
+        "moe_flight_reasoner": {
+          "routing_mode": "soft_topk",
+          "num_experts": 6,
+          "top_k": 2,
+          "num_domains": 3,
+          "total_params": 89238,
+          "active_params": 47766,
+          "expert_usage": [
+            0.1731,
+            0.2896,
+            0.0828,
+            0.1029,
+            0.1955,
+            0.1561
+          ]
+        }
+      },
+      "routing_weights": {
+        "conv_flight_control": [
+          0.2576,
+          0.2998,
+          0.1674,
+          0.2752
+        ]
+      }
+    }
+  },
+  "moe_specialization": {
+    "leaf_order": [
+      "kinematics_error",
+      "attitude_imu",
+      "prev_motors",
+      "history_window"
+    ],
+    "per_regime": {
+      "calm": {
+        "samples": 2560,
+        "moe_expert_usage": [
+          0.2273,
+          0.175,
+          0.1131,
+          0.0589,
+          0.1147,
+          0.311
+        ],
+        "leaf_attention_weights": [
+          0.3333,
+          0.1935,
+          0.2546,
+          0.2186
+        ],
+        "loop_mean_steps": {
+          "conv_flight_control": 2.0,
+          "moe_flight_reasoner": 2.0
+        }
+      },
+      "gusts": {
+        "samples": 2560,
+        "moe_expert_usage": [
+          0.1203,
+          0.2033,
+          0.1147,
+          0.2126,
+          0.166,
+          0.1831
+        ],
+        "leaf_attention_weights": [
+          0.2846,
+          0.2529,
+          0.2351,
+          0.2274
+        ],
+        "loop_mean_steps": {
+          "conv_flight_control": 2.0,
+          "moe_flight_reasoner": 2.0
+        }
+      },
+      "motor_fault_gusts": {
+        "samples": 2560,
+        "moe_expert_usage": [
+          0.1559,
+          0.1945,
+          0.1654,
+          0.1583,
+          0.0949,
+          0.231
+        ],
+        "leaf_attention_weights": [
+          0.2787,
+          0.2109,
+          0.2648,
+          0.2456
+        ],
+        "loop_mean_steps": {
+          "conv_flight_control": 2.0,
+          "moe_flight_reasoner": 2.0
+        }
+      }
+    }
+  },
+  "champion": {
+    "name": "drone_gru_adaptive",
+    "label": "GRU Adaptive",
+    "param_count": 94420,
+    "stressed_crash_rate_pct": 0.0,
+    "stressed_mean_rmse_m": 0.3093,
+    "onnx": {
+      "max_abs_diff": 2.384185791015625e-07,
+      "parity_ok_1e4": true,
+      "rollout_steps_checked": 24,
+      "p50_ms": 0.0376,
+      "p95_ms": 0.0526,
+      "mean_ms": 0.0414,
+      "p50_us": 37.6,
+      "p95_us": 52.6,
+      "max_control_hz": 26595.7,
+      "meets_1ms_budget": true,
+      "meets_200hz_budget": true,
+      "onnx_size_kb": 377.0
+    }
+  },
+  "benchmark": {
+    "ClassicalCascadedPID": {
+      "controller": "ClassicalCascadedPID",
+      "by_regime": {
+        "calm": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.1954,
+          "std_rmse_m": 0.0242,
+          "mean_max_dev_m": 0.3113,
+          "worst_max_dev_m": 0.3599,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "gusts": {
+          "episodes": 20,
+          "crashes": 8,
+          "crash_rate_pct": 40.0,
+          "mean_rmse_m": 1.2069,
+          "std_rmse_m": 0.2759,
+          "mean_max_dev_m": 2.6275,
+          "worst_max_dev_m": 3.5283,
+          "mean_survival_pct": 83.8,
+          "crash_reasons": {
+            "corridor_exit": 8
+          }
+        },
+        "motor_fault_gusts": {
+          "episodes": 20,
+          "crashes": 6,
+          "crash_rate_pct": 30.0,
+          "mean_rmse_m": 1.2316,
+          "std_rmse_m": 0.2393,
+          "mean_max_dev_m": 2.5424,
+          "worst_max_dev_m": 3.5329,
+          "mean_survival_pct": 88.2,
+          "crash_reasons": {
+            "corridor_exit": 6
+          }
+        }
+      },
+      "stressed_crash_rate_pct": 35.0,
+      "stressed_mean_rmse_m": 1.2193,
+      "stressed_mean_max_dev_m": 2.585,
+      "overall_crash_rate_pct": 23.3,
+      "overall_mean_rmse_m": 0.878,
+      "closed_loop_p50_ms": 0.0815,
+      "closed_loop_p95_ms": 0.1332
+    },
+    "drone_resmlp_reactive": {
+      "controller": "drone_resmlp_reactive",
+      "by_regime": {
+        "calm": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.1559,
+          "std_rmse_m": 0.0243,
+          "mean_max_dev_m": 0.2627,
+          "worst_max_dev_m": 0.3206,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "gusts": {
+          "episodes": 20,
+          "crashes": 3,
+          "crash_rate_pct": 15.0,
+          "mean_rmse_m": 0.4517,
+          "std_rmse_m": 0.3393,
+          "mean_max_dev_m": 1.0532,
+          "worst_max_dev_m": 3.5189,
+          "mean_survival_pct": 92.3,
+          "crash_reasons": {
+            "attitude_flip": 1,
+            "corridor_exit": 2
+          }
+        },
+        "motor_fault_gusts": {
+          "episodes": 20,
+          "crashes": 1,
+          "crash_rate_pct": 5.0,
+          "mean_rmse_m": 0.405,
+          "std_rmse_m": 0.2453,
+          "mean_max_dev_m": 0.9733,
+          "worst_max_dev_m": 3.503,
+          "mean_survival_pct": 99.9,
+          "crash_reasons": {
+            "corridor_exit": 1
+          }
+        }
+      },
+      "stressed_crash_rate_pct": 10.0,
+      "stressed_mean_rmse_m": 0.4284,
+      "stressed_mean_max_dev_m": 1.0132,
+      "overall_crash_rate_pct": 6.7,
+      "overall_mean_rmse_m": 0.3375,
+      "closed_loop_p50_ms": 0.0397,
+      "closed_loop_p95_ms": 0.0896
+    },
+    "drone_tcn_adaptive": {
+      "controller": "drone_tcn_adaptive",
+      "by_regime": {
+        "calm": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.1565,
+          "std_rmse_m": 0.0219,
+          "mean_max_dev_m": 0.2575,
+          "worst_max_dev_m": 0.3174,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "gusts": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.264,
+          "std_rmse_m": 0.0861,
+          "mean_max_dev_m": 0.5549,
+          "worst_max_dev_m": 1.3024,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "motor_fault_gusts": {
+          "episodes": 20,
+          "crashes": 1,
+          "crash_rate_pct": 5.0,
+          "mean_rmse_m": 0.2688,
+          "std_rmse_m": 0.0807,
+          "mean_max_dev_m": 0.5917,
+          "worst_max_dev_m": 1.1984,
+          "mean_survival_pct": 98.4,
+          "crash_reasons": {
+            "attitude_flip": 1
+          }
+        }
+      },
+      "stressed_crash_rate_pct": 2.5,
+      "stressed_mean_rmse_m": 0.2664,
+      "stressed_mean_max_dev_m": 0.5733,
+      "overall_crash_rate_pct": 1.7,
+      "overall_mean_rmse_m": 0.2298,
+      "closed_loop_p50_ms": 0.0753,
+      "closed_loop_p95_ms": 0.1762
+    },
+    "drone_gru_adaptive": {
+      "controller": "drone_gru_adaptive",
+      "by_regime": {
+        "calm": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.1594,
+          "std_rmse_m": 0.0218,
+          "mean_max_dev_m": 0.263,
+          "worst_max_dev_m": 0.3183,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "gusts": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.3277,
+          "std_rmse_m": 0.1595,
+          "mean_max_dev_m": 0.7672,
+          "worst_max_dev_m": 1.8673,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "motor_fault_gusts": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.2909,
+          "std_rmse_m": 0.0887,
+          "mean_max_dev_m": 0.6115,
+          "worst_max_dev_m": 1.1585,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        }
+      },
+      "stressed_crash_rate_pct": 0.0,
+      "stressed_mean_rmse_m": 0.3093,
+      "stressed_mean_max_dev_m": 0.6894,
+      "overall_crash_rate_pct": 0.0,
+      "overall_mean_rmse_m": 0.2593,
+      "closed_loop_p50_ms": 0.0566,
+      "closed_loop_p95_ms": 0.1263
+    },
+    "drone_v3_looped_attn": {
+      "controller": "drone_v3_looped_attn",
+      "by_regime": {
+        "calm": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.1674,
+          "std_rmse_m": 0.0288,
+          "mean_max_dev_m": 0.2863,
+          "worst_max_dev_m": 0.3501,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "gusts": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.3384,
+          "std_rmse_m": 0.1401,
+          "mean_max_dev_m": 0.7466,
+          "worst_max_dev_m": 1.712,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "motor_fault_gusts": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.3401,
+          "std_rmse_m": 0.1542,
+          "mean_max_dev_m": 0.766,
+          "worst_max_dev_m": 2.1196,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        }
+      },
+      "stressed_crash_rate_pct": 0.0,
+      "stressed_mean_rmse_m": 0.3392,
+      "stressed_mean_max_dev_m": 0.7563,
+      "overall_crash_rate_pct": 0.0,
+      "overall_mean_rmse_m": 0.282,
+      "closed_loop_p50_ms": 0.1728,
+      "closed_loop_p95_ms": 0.3227
+    },
+    "PrivilegedAdaptiveOracle (Teacher Upper Bound)": {
+      "controller": "PrivilegedAdaptiveOracle",
+      "by_regime": {
+        "calm": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.1568,
+          "std_rmse_m": 0.0227,
+          "mean_max_dev_m": 0.244,
+          "worst_max_dev_m": 0.2988,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "gusts": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.2304,
+          "std_rmse_m": 0.0642,
+          "mean_max_dev_m": 0.4993,
+          "worst_max_dev_m": 0.988,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        },
+        "motor_fault_gusts": {
+          "episodes": 20,
+          "crashes": 0,
+          "crash_rate_pct": 0.0,
+          "mean_rmse_m": 0.2003,
+          "std_rmse_m": 0.0448,
+          "mean_max_dev_m": 0.3958,
+          "worst_max_dev_m": 0.7287,
+          "mean_survival_pct": 100.0,
+          "crash_reasons": {}
+        }
+      },
+      "stressed_crash_rate_pct": 0.0,
+      "stressed_mean_rmse_m": 0.2153,
+      "stressed_mean_max_dev_m": 0.4476,
+      "overall_crash_rate_pct": 0.0,
+      "overall_mean_rmse_m": 0.1958,
+      "closed_loop_p50_ms": 0.0934,
+      "closed_loop_p95_ms": 0.1435
+    }
+  },
+  "scaling_study": {
+    "base_model": "drone_gru_adaptive",
+    "rungs": [
+      {
+        "rung": "XS",
+        "graph_file": "graphs/drone_gru_adaptive_scale_xs.graph.json",
+        "param_count": 20812,
+        "active_param_count": 20812,
+        "stressed_crash_rate_pct": 10.0,
+        "stressed_mean_rmse_m": 0.322,
+        "gusts_rmse_m": 0.3249,
+        "fault_gust_rmse_m": 0.319,
+        "fault_gust_crash_pct": 5.0,
+        "p50_ms": 0.0316,
+        "p95_ms": 0.046,
+        "max_control_hz": 31645.6,
+        "onnx_max_diff": 1.1920928955078125e-07,
+        "marginal_rmse_per_10k": null,
+        "delta_rmse_m": 0.0
+      },
+      {
+        "rung": "S",
+        "graph_file": "graphs/drone_gru_adaptive.graph.json",
+        "param_count": 94420,
+        "active_param_count": 94420,
+        "stressed_crash_rate_pct": 0.0,
+        "stressed_mean_rmse_m": 0.3093,
+        "gusts_rmse_m": 0.3277,
+        "fault_gust_rmse_m": 0.2909,
+        "fault_gust_crash_pct": 0.0,
+        "p50_ms": 0.0376,
+        "p95_ms": 0.0526,
+        "max_control_hz": 26595.7,
+        "onnx_max_diff": 2.384185791015625e-07,
+        "delta_rmse_m": -0.0127,
+        "marginal_rmse_per_10k": -0.0017
+      },
+      {
+        "rung": "M",
+        "graph_file": "graphs/drone_gru_adaptive_scale_m.graph.json",
+        "param_count": 257204,
+        "active_param_count": 257204,
+        "stressed_crash_rate_pct": 0.0,
+        "stressed_mean_rmse_m": 0.2944,
+        "gusts_rmse_m": 0.3086,
+        "fault_gust_rmse_m": 0.2801,
+        "fault_gust_crash_pct": 0.0,
+        "p50_ms": 0.0463,
+        "p95_ms": 0.0619,
+        "max_control_hz": 21598.3,
+        "onnx_max_diff": 1.341104507446289e-07,
+        "delta_rmse_m": -0.0149,
+        "marginal_rmse_per_10k": -0.0009
+      }
+    ],
+    "inflection_rung": "S",
+    "inflection_summary": "**Rung S (`94,420` params)** is the clean knee/inflection point for this 81,160-transition DAgger dataset: scaling XS → S cuts stressed 3D RMSE by `+0.013m` (crash `+10.0%`) while holding P50 latency at `0.038ms` (`26,596 Hz`), whereas tripling capacity S → M (`257,204` params) yields diminishing marginal return (`+0.015m` RMSE, `-0.0009m / +10K params`) while raising P50 latency to `0.046ms`."
+  },
+  "artifacts": {
+    "replay_html": "showcases\\quadrotor_3d\\replay_3d.html",
+    "report_json": "showcases\\quadrotor_3d\\report.json",
+    "report_md": "showcases\\quadrotor_3d\\REPORT.md"
+  }
+}

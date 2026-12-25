@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "name": "sweep_06_looped_reasoner_r4",
+  "description": "Same-task Sweep #6: Weight-tied R=4 Looped Latent Reasoner with gated input injection and PonderNet differentiable adaptive halting.",
+  "nodes": [
+    {
+      "id": "s_spatial",
+      "type": "state_block",
+      "title": "2D Spatial Grid (3x8x16)",
+      "x": 40.0,
+      "y": 60.0,
+      "params": {
+        "block_name": "spatial_map",
+        "dim": 384,
+        "description": "3-channel 8x16 2D spatial sensor grid (occupancy, velocity, target)"
+      }
+    },
+    {
+      "id": "s_telemetry",
+      "type": "state_block",
+      "title": "Temporal Telemetry (24D)",
+      "x": 40.0,
+      "y": 280.0,
+      "params": {
+        "block_name": "temporal_telemetry",
+        "dim": 24,
+        "description": "Continuous agent kinematics, pose, and sensor telemetry"
+      }
+    },
+    {
+      "id": "s_context",
+      "type": "state_block",
+      "title": "Context & Regime (12D)",
+      "x": 40.0,
+      "y": 500.0,
+      "params": {
+        "block_name": "context_scalars",
+        "dim": 12,
+        "description": "Task scalars (8D) + 4-mode operating regime one-hot (last 4D)"
+      }
+    },
+    {
+      "id": "exp_spatial_cnn",
+      "type": "bidir_cnn",
+      "title": "Bidir Multi-Scale CNN (3x8x16)",
+      "x": 420.0,
+      "y": 60.0,
+      "params": {
+        "expert_name": "spatial_cnn",
+        "in_channels": 3,
+        "grid_h": 8,
+        "grid_w": 16,
+        "num_stages": 3,
+        "base_channels": 16,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 48,
+        "target_params": 0,
+        "dropout": 0.1
+      }
+    },
+    {
+      "id": "exp_telemetry",
+      "type": "backbone",
+      "title": "Telemetry SwiGLU Leaf (48D)",
+      "x": 420.0,
+      "y": 280.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 48,
+        "token_dim": 48,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.1,
+        "l2": 0.001,
+        "aux_head": "none"
+      }
+    },
+    {
+      "id": "exp_context",
+      "type": "backbone",
+      "title": "Context ResMLP Leaf (32D)",
+      "x": 420.0,
+      "y": 500.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 32,
+        "token_dim": 32,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.1,
+        "l2": 0.001,
+        "aux_head": "none"
+      }
+    },
+    {
+      "id": "conv_1",
+      "type": "attention_converge",
+      "title": "Cross-Expert Attention Convergence",
+      "x": 860.0,
+      "y": 260.0,
+      "params": {
+        "stage_name": "cross_modal_converge",
+        "num_layers": 1,
+        "num_heads": 4,
+        "token_dim": 48,
+        "out_dim": 64,
+        "ffn_mult": 2.0,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.15,
+        "dropout": 0.1
+      }
+    },
+    {
+      "id": "looped_core",
+      "type": "backbone",
+      "title": "Looped Latent Reasoner (96D x4R)",
+      "x": 1260.0,
+      "y": 260.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 96,
+        "token_dim": 64,
+        "ffn_mult": 2.5,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.1,
+        "l2": 0.001,
+        "loop_steps": 4,
+        "adaptive_halting": true,
+        "ponder_prior": 0.25,
+        "ponder_kl_weight": 0.02,
+        "input_injection": true,
+        "moe_experts": 0
+      }
+    },
+    {
+      "id": "head_action",
+      "type": "head_categorical",
+      "title": "Evidential Action Head (4)",
+      "x": 1660.0,
+      "y": 140.0,
+      "params": {
+        "head_name": "action",
+        "dim": 4,
+        "class_names": "idle,advance,evade,interact",
+        "loss": "auto",
+        "loss_weight": 1.0,
+        "uncertainty_mode": "evidential",
+        "density_gate": true,
+        "abstain_vacuity_max": 0.65
+      }
+    },
+    {
+      "id": "head_control",
+      "type": "head_continuous",
+      "title": "Student-t MDN Control (2D)",
+      "x": 1660.0,
+      "y": 380.0,
+      "params": {
+        "head_name": "control",
+        "dim": 2,
+        "range_lo": -1.0,
+        "range_hi": 1.0,
+        "bound_mode": "soft_clamp",
+        "loss_weight": 1.0,
+        "distribution": "mdn_student_t",
+        "mdn_components": 4,
+        "mdn_sigma_min": 0.002,
+        "mdn_decode": "mean"
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Action Selector",
+      "x": 1980.0,
+      "y": 180.0,
+      "params": {
+        "policy_head": "action",
+        "temperature": 0.0,
+        "use_legal_mask": true
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "Agent Controller Sink",
+      "x": 2300.0,
+      "y": 180.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "Unified Controller"
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "Unified Task Dataset",
+      "x": 1660.0,
+      "y": 600.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "Trainer & ONNX Exporter",
+      "x": 1980.0,
+      "y": 500.0,
+      "params": {
+        "epochs": 25,
+        "batch_size": 64,
+        "lr": 0.002,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 8,
+        "seed": 42,
+        "out_dir": ""
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_sp_cnn",
+      "source": "s_spatial",
+      "source_port": "block",
+      "target": "exp_spatial_cnn",
+      "target_port": "image_grid"
+    },
+    {
+      "id": "e_te_leaf",
+      "source": "s_telemetry",
+      "source_port": "block",
+      "target": "exp_telemetry",
+      "target_port": "block"
+    },
+    {
+      "id": "e_cx_leaf",
+      "source": "s_context",
+      "source_port": "block",
+      "target": "exp_context",
+      "target_port": "block"
+    },
+    {
+      "id": "e_cnn_conv",
+      "source": "exp_spatial_cnn",
+      "source_port": "token",
+      "target": "conv_1",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_te_conv",
+      "source": "exp_telemetry",
+      "source_port": "token",
+      "target": "conv_1",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_cx_conv",
+      "source": "exp_context",
+      "source_port": "token",
+      "target": "conv_1",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_conv_looped_core",
+      "source": "conv_1",
+      "source_port": "trunk",
+      "target": "looped_core",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_act_sel",
+      "source": "head_action",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ctrl_sel",
+      "source": "head_control",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_sel_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    },
+    {
+      "id": "e_act_tr",
+      "source": "head_action",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ctrl_tr",
+      "source": "head_control",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ds_tr",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_trunk_act",
+      "source": "looped_core",
+      "source_port": "trunk",
+      "target": "head_action",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_trunk_ctrl",
+      "source": "looped_core",
+      "source_port": "trunk",
+      "target": "head_control",
+      "target_port": "trunk"
+    }
+  ]
+}

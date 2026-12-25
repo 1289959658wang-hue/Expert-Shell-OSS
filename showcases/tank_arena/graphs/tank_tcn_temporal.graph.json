@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "name": "tank_tcn_temporal",
+  "description": "Streaming 60Hz Causal TCN temporal tank AI tracking bullet & enemy trajectories with explicit ONNX cache_in -> cache_out.",
+  "nodes": [
+    {
+      "id": "s_ego",
+      "type": "state_block",
+      "title": "Ego Tank State (24D)",
+      "x": 60.0,
+      "y": 80.0,
+      "params": {
+        "block_name": "ego_state",
+        "dim": 24,
+        "description": "Canonical-frame pos, vel, turret aim, cooldown, HP, storm margin, 8 wall raycasts, clearance gradient"
+      }
+    },
+    {
+      "id": "s_enemies",
+      "type": "state_block",
+      "title": "Enemy & Ricochet Geometry (20D)",
+      "x": 60.0,
+      "y": 280.0,
+      "params": {
+        "block_name": "enemies",
+        "dim": 20,
+        "description": "Nearest & 2nd enemy state, direct LOS, iterative lead aim, 1-bounce geometric ricochet shot vector"
+      }
+    },
+    {
+      "id": "s_bullets",
+      "type": "state_block",
+      "title": "Incoming Bullet Threats (32D)",
+      "x": 60.0,
+      "y": 480.0,
+      "params": {
+        "block_name": "bullets",
+        "dim": 32,
+        "description": "Top-4 incoming threats (incl. reflected segments): rel pos, vel, TTI, signed perp miss, urgency, bounces"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "Block Packer (76D)",
+      "x": 360.0,
+      "y": 280.0,
+      "params": {
+        "order_override": "ego_state,enemies,bullets"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Z-Score Preprocess",
+      "x": 640.0,
+      "y": 280.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 8.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "temporal_tcn",
+      "type": "temporal",
+      "title": "Streaming Causal TCN (3L, RF=15)",
+      "x": 920.0,
+      "y": 280.0,
+      "params": {
+        "mode": "causal_tcn",
+        "tcn_channels": 80,
+        "tcn_layers": 3,
+        "tcn_kernel_size": 3
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "ResMLP Frame Encoder + TCN",
+      "x": 1220.0,
+      "y": 280.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 90000,
+        "num_layers": 2,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.05,
+        "l2": 0.0002
+      }
+    },
+    {
+      "id": "head_move",
+      "type": "head_continuous",
+      "title": "Move Control (vf, vl)",
+      "x": 1540.0,
+      "y": 80.0,
+      "params": {
+        "head_name": "move",
+        "dim": 2,
+        "range_lo": -1.0,
+        "range_hi": 1.0,
+        "bound_mode": "soft_clamp",
+        "distribution": "point",
+        "loss_weight": 2.0
+      }
+    },
+    {
+      "id": "head_aim",
+      "type": "head_continuous",
+      "title": "Turret Aim (cos, sin)",
+      "x": 1540.0,
+      "y": 280.0,
+      "params": {
+        "head_name": "aim",
+        "dim": 2,
+        "range_lo": -1.0,
+        "range_hi": 1.0,
+        "bound_mode": "soft_clamp",
+        "distribution": "point",
+        "loss_weight": 5.0
+      }
+    },
+    {
+      "id": "head_fire",
+      "type": "head_binary",
+      "title": "Fire Trigger Gate",
+      "x": 1540.0,
+      "y": 480.0,
+      "params": {
+        "head_name": "fire",
+        "loss_weight": 1.0,
+        "threshold": 0.5
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Tank Action Selector",
+      "x": 1860.0,
+      "y": 180.0,
+      "params": {
+        "policy_head": "move",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "60Hz Tank Controller",
+      "x": 2160.0,
+      "y": 180.0,
+      "params": {
+        "sink_kind": "game_key",
+        "target_label": "60Hz Tank Arena (Streaming TCN)"
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "Sequence Rollout Dataset",
+      "x": 1540.0,
+      "y": 680.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 600
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "Trainer & ONNX Exporter",
+      "x": 1860.0,
+      "y": 480.0,
+      "params": {
+        "epochs": 26,
+        "batch_size": 64,
+        "lr": 0.002,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 7,
+        "seed": 42,
+        "out_dir": "artifacts/showcases/tank_arena/tank_tcn_temporal"
+      }
+    }
+  ],
+  "edges": [
+    {"id": "e_ego_pack", "source": "s_ego", "source_port": "block", "target": "packer_1", "target_port": "blocks"},
+    {"id": "e_en_pack", "source": "s_enemies", "source_port": "block", "target": "packer_1", "target_port": "blocks"},
+    {"id": "e_bul_pack", "source": "s_bullets", "source_port": "block", "target": "packer_1", "target_port": "blocks"},
+    {"id": "e_pack_prep", "source": "packer_1", "source_port": "features", "target": "preprocess_1", "target_port": "features"},
+    {"id": "e_prep_tcn", "source": "preprocess_1", "source_port": "features", "target": "temporal_tcn", "target_port": "features"},
+    {"id": "e_tcn_bb", "source": "temporal_tcn", "source_port": "features", "target": "backbone_1", "target_port": "features"},
+    {"id": "e_bb_move", "source": "backbone_1", "source_port": "trunk", "target": "head_move", "target_port": "trunk"},
+    {"id": "e_bb_aim", "source": "backbone_1", "source_port": "trunk", "target": "head_aim", "target_port": "trunk"},
+    {"id": "e_bb_fire", "source": "backbone_1", "source_port": "trunk", "target": "head_fire", "target_port": "trunk"},
+    {"id": "e_move_sel", "source": "head_move", "source_port": "head", "target": "selector_1", "target_port": "heads"},
+    {"id": "e_aim_sel", "source": "head_aim", "source_port": "head", "target": "selector_1", "target_port": "heads"},
+    {"id": "e_fire_sel", "source": "head_fire", "source_port": "head", "target": "selector_1", "target_port": "heads"},
+    {"id": "e_sel_sink", "source": "selector_1", "source_port": "action", "target": "sink_1", "target_port": "action"},
+    {"id": "e_move_tr", "source": "head_move", "source_port": "head", "target": "trainer_1", "target_port": "heads"},
+    {"id": "e_aim_tr", "source": "head_aim", "source_port": "head", "target": "trainer_1", "target_port": "heads"},
+    {"id": "e_fire_tr", "source": "head_fire", "source_port": "head", "target": "trainer_1", "target_port": "heads"},
+    {"id": "e_ds_tr", "source": "dataset_1", "source_port": "dataset", "target": "trainer_1", "target_port": "dataset"}
+  ]
+}

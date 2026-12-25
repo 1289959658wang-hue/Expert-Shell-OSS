@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "name": "game_2048_studio",
+  "description": "2048 策略与价值双头决策管线：融合 32 维视觉向量、棋盘局势与标量特征。",
+  "nodes": [
+    {
+      "id": "visual_1",
+      "type": "visual_model",
+      "title": "视觉感知编码",
+      "x": 60.0,
+      "y": 60.0,
+      "params": {
+        "visual_emb_dim": 32,
+        "spatial_grid_dim": 0,
+        "include_salience": false,
+        "include_roi_box": false,
+        "model_path": ""
+      }
+    },
+    {
+      "id": "board_1",
+      "type": "state_block",
+      "title": "4×4 棋盘特征",
+      "x": 60.0,
+      "y": 280.0,
+      "params": {
+        "block_name": "board",
+        "dim": 32,
+        "description": "归一化 4×4 棋盘格子与四方向合并预估特征"
+      }
+    },
+    {
+      "id": "scalars_1",
+      "type": "state_block",
+      "title": "局势标量特征",
+      "x": 60.0,
+      "y": 480.0,
+      "params": {
+        "block_name": "scalars",
+        "dim": 4,
+        "description": "空格数、最大方块、单调性与得分变化"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "特征块拼装 (68维)",
+      "x": 380.0,
+      "y": 260.0,
+      "params": {
+        "order_override": "visual_emb,board,scalars"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Z-Score 预处理",
+      "x": 680.0,
+      "y": 260.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 8.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "ResMLP 决策骨干 (~80K)",
+      "x": 980.0,
+      "y": 260.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 80000,
+        "num_layers": 2,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.05,
+        "l2": 0.0001
+      }
+    },
+    {
+      "id": "head_policy",
+      "type": "head_categorical",
+      "title": "四向策略输出头",
+      "x": 1300.0,
+      "y": 120.0,
+      "params": {
+        "head_name": "policy",
+        "dim": 4,
+        "class_names": "up,down,left,right",
+        "loss": "kl_distill",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "head_value",
+      "type": "head_regression",
+      "title": "状态价值评估头",
+      "x": 1300.0,
+      "y": 340.0,
+      "params": {
+        "head_name": "value",
+        "dim": 1,
+        "loss": "huber",
+        "loss_weight": 0.5
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "2048 数据源",
+      "x": 1300.0,
+      "y": 560.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 480
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "合法掩码选择器",
+      "x": 1620.0,
+      "y": 140.0,
+      "params": {
+        "policy_head": "policy",
+        "temperature": 0.0,
+        "use_legal_mask": true
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "训练与 ONNX 导出器",
+      "x": 1620.0,
+      "y": 420.0,
+      "params": {
+        "epochs": 30,
+        "batch_size": 64,
+        "lr": 0.003,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 10,
+        "seed": 42,
+        "out_dir": ""
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "2048 键盘执行器",
+      "x": 1940.0,
+      "y": 140.0,
+      "params": {
+        "sink_kind": "game_key",
+        "target_label": "2048 游戏控制器"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_visual_packer",
+      "source": "visual_1",
+      "source_port": "visual_emb",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_board_packer",
+      "source": "board_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_scalars_packer",
+      "source": "scalars_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_packer_prep",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_prep_backbone",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_backbone_policy",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_policy",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_backbone_value",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_value",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_policy_selector",
+      "source": "head_policy",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_value_selector",
+      "source": "head_value",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_policy_trainer",
+      "source": "head_policy",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_value_trainer",
+      "source": "head_value",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_dataset_trainer",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_selector_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    }
+  ]
+}

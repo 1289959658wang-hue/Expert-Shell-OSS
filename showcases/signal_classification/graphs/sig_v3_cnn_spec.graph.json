@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "name": "sig_v3_cnn_spec",
+  "description": "v3 Bidirectional Multi-Scale 2D Spectrogram CNN expert (local<->global pyramid + spatial attention) converged through attention_converge into a 10-class categorical head.",
+  "nodes": [
+    {
+      "id": "s_spec_2d",
+      "type": "state_block",
+      "title": "2D Mel Spectrogram + Delta (2x16x16)",
+      "x": 60.0,
+      "y": 180.0,
+      "params": {
+        "block_name": "spec_2d",
+        "dim": 512,
+        "description": "2-channel 16x16 log-Mel spectrogram + delta-time derivative"
+      }
+    },
+    {
+      "id": "exp_spec_cnn",
+      "type": "bidir_cnn",
+      "title": "Bidirectional Multi-Scale Spectrogram CNN",
+      "x": 460.0,
+      "y": 180.0,
+      "params": {
+        "expert_name": "spec_cnn",
+        "in_channels": 2,
+        "grid_h": 16,
+        "grid_w": 16,
+        "num_stages": 3,
+        "base_channels": 20,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 64,
+        "target_params": 0,
+        "dropout": 0.15
+      }
+    },
+    {
+      "id": "conv_spec",
+      "type": "attention_converge",
+      "title": "Spectrogram Attention Convergence",
+      "x": 920.0,
+      "y": 180.0,
+      "params": {
+        "stage_name": "spec_converge",
+        "num_layers": 1,
+        "num_heads": 4,
+        "token_dim": 64,
+        "out_dim": 64,
+        "ffn_mult": 2.0,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.0,
+        "dropout": 0.15,
+        "loop_steps": 1
+      }
+    },
+    {
+      "id": "head_digit",
+      "type": "head_categorical",
+      "title": "Spoken Digit Categorical Head (10-class)",
+      "x": 1380.0,
+      "y": 180.0,
+      "params": {
+        "head_name": "digit",
+        "dim": 10,
+        "class_names": "0,1,2,3,4,5,6,7,8,9",
+        "loss": "ce",
+        "uncertainty_mode": "softmax",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "FSDD Spectrogram Dataset",
+      "x": 1380.0,
+      "y": 420.0,
+      "params": {
+        "data_path": "artifacts/showcases/signal_classification/signal_features_v1.npz",
+        "use_synthetic": false,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Class Selector",
+      "x": 1820.0,
+      "y": 120.0,
+      "params": {
+        "policy_head": "digit",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "v3 Trainer & ONNX Exporter",
+      "x": 1820.0,
+      "y": 360.0,
+      "params": {
+        "epochs": 60,
+        "batch_size": 64,
+        "lr": 0.002,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 15,
+        "seed": 42,
+        "out_dir": "artifacts/showcases/signal_classification/models/sig_v3_cnn_spec"
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "Spectrogram Classifier Sink",
+      "x": 2220.0,
+      "y": 120.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "2D Spectrogram CNN Classifier"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_spec_cnn",
+      "source": "s_spec_2d",
+      "source_port": "block",
+      "target": "exp_spec_cnn",
+      "target_port": "image_grid"
+    },
+    {
+      "id": "e_cnn_conv",
+      "source": "exp_spec_cnn",
+      "source_port": "token",
+      "target": "conv_spec",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_conv_head",
+      "source": "conv_spec",
+      "source_port": "trunk",
+      "target": "head_digit",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_head_sel",
+      "source": "head_digit",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_head_tr",
+      "source": "head_digit",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ds_tr",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_sel_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    }
+  ]
+}

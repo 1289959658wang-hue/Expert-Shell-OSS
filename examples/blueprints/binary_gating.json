@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "name": "binary_gating_template",
+  "arch": "mlp",
+  "num_layers": 2,
+  "target_params": 24000,
+  "hidden_activation": "gelu",
+  "norm": "layernorm",
+  "dropout": 0.1,
+  "l2": 0.0001,
+  "input_blocks": [
+    {
+      "name": "text_emb",
+      "dim": 384,
+      "description": "Frozen E5 or semantic text embedding"
+    },
+    {
+      "name": "context_scalars",
+      "dim": 16,
+      "description": "Runtime context features (timing, dialogue state, salience)"
+    }
+  ],
+  "input_dim": 400,
+  "temporal": {
+    "mode": "none"
+  },
+  "head": "binary",
+  "k": 1,
+  "preprocess": {
+    "kind": "zscore",
+    "clip": 8.0
+  }
+}

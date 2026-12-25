@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "name": "sweep_01_linear",
+  "description": "Same-task Sweep #1: Direct linear baseline on unified 420D 3-block multimodal contract.",
+  "nodes": [
+    {
+      "id": "s_spatial",
+      "type": "state_block",
+      "title": "2D Spatial Grid (3x8x16)",
+      "x": 40.0,
+      "y": 60.0,
+      "params": {
+        "block_name": "spatial_map",
+        "dim": 384,
+        "description": "3-channel 8x16 2D spatial sensor grid (occupancy, velocity, target)"
+      }
+    },
+    {
+      "id": "s_telemetry",
+      "type": "state_block",
+      "title": "Temporal Telemetry (24D)",
+      "x": 40.0,
+      "y": 280.0,
+      "params": {
+        "block_name": "temporal_telemetry",
+        "dim": 24,
+        "description": "Continuous agent kinematics, pose, and sensor telemetry"
+      }
+    },
+    {
+      "id": "s_context",
+      "type": "state_block",
+      "title": "Context & Regime (12D)",
+      "x": 40.0,
+      "y": 500.0,
+      "params": {
+        "block_name": "context_scalars",
+        "dim": 12,
+        "description": "Task scalars (8D) + 4-mode operating regime one-hot (last 4D)"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "Block Packer (420D)",
+      "x": 360.0,
+      "y": 260.0,
+      "params": {
+        "order_override": "spatial_map,temporal_telemetry,context_scalars"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Baked Z-Score",
+      "x": 660.0,
+      "y": 260.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 8.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "Backbone (linear)",
+      "x": 960.0,
+      "y": 260.0,
+      "params": {
+        "arch": "linear",
+        "target_params": 0,
+        "num_layers": 0,
+        "activation": "gelu",
+        "norm": "none",
+        "dropout": 0.0,
+        "l2": 0.0001
+      }
+    },
+    {
+      "id": "head_action",
+      "type": "head_categorical",
+      "title": "Action Policy Head (4)",
+      "x": 1280.0,
+      "y": 140.0,
+      "params": {
+        "head_name": "action",
+        "dim": 4,
+        "class_names": "idle,advance,evade,interact",
+        "loss": "auto",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "head_control",
+      "type": "head_continuous",
+      "title": "Continuous Control (2D)",
+      "x": 1280.0,
+      "y": 380.0,
+      "params": {
+        "head_name": "control",
+        "dim": 2,
+        "range_lo": -1.0,
+        "range_hi": 1.0,
+        "bound_mode": "sigmoid",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Action Selector",
+      "x": 1600.0,
+      "y": 180.0,
+      "params": {
+        "policy_head": "action",
+        "temperature": 0.0,
+        "use_legal_mask": true
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "Agent Controller Sink",
+      "x": 1920.0,
+      "y": 180.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "Unified Controller"
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "Unified Task Dataset",
+      "x": 1280.0,
+      "y": 600.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "Trainer & ONNX Exporter",
+      "x": 1600.0,
+      "y": 500.0,
+      "params": {
+        "epochs": 25,
+        "batch_size": 64,
+        "lr": 0.002,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 8,
+        "seed": 42,
+        "out_dir": ""
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_sp_pack",
+      "source": "s_spatial",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_te_pack",
+      "source": "s_telemetry",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_cx_pack",
+      "source": "s_context",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_pack_prep",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_feat_back",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_act_sel",
+      "source": "head_action",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ctrl_sel",
+      "source": "head_control",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_sel_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    },
+    {
+      "id": "e_act_tr",
+      "source": "head_action",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ctrl_tr",
+      "source": "head_control",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ds_tr",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_back_act",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_action",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_back_ctrl",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_control",
+      "target_port": "trunk"
+    }
+  ]
+}

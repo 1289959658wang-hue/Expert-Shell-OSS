@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>决策图工作台 · Expert Studio</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top App Bar (56px Google Material 3 Header) -->
+    <header class="app-bar" aria-label="工作台顶部导航栏">
+      <div class="app-bar__left">
+        <div class="brand" title="Expert Studio · expert-shell v2">
+          <svg class="brand__logo" viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+            <rect x="2" y="2" width="24" height="24" rx="7" fill="currentColor" opacity="0.12"/>
+            <path d="M8 10.5C11.5 10.5 11.5 17.5 15 17.5C17.2 17.5 18 14 20.5 14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            <circle cx="8" cy="10.5" r="2.6" fill="var(--cat-sensor)"/>
+            <circle cx="15" cy="17.5" r="2.6" fill="var(--cat-model)"/>
+            <circle cx="20.5" cy="14" r="2.6" fill="var(--cat-head)"/>
+          </svg>
+          <div class="brand__text">
+            <span class="brand__title" data-i18n="brand.title">决策图工作台</span>
+            <span class="brand__version" id="app-version">v2</span>
+          </div>
+        </div>
+
+        <span class="app-bar__divider" aria-hidden="true"></span>
+
+        <div class="template-picker">
+          <label class="sr-only" for="template-select">加载预设模板或蓝图</label>
+          <select id="template-select" class="m3-select m3-select--compact" title="切换模板或加载蓝图">
+            <option value="">模板与蓝图…</option>
+          </select>
+        </div>
+
+        <div class="graph-title-chip" title="当前图名称（在未选中节点时可在右侧属性面板编辑）">
+          <span id="graph-name-display" class="graph-title-chip__name">未命名计算图</span>
+          <span id="dirty-dot" class="dirty-dot" hidden title="有未保存的更改"></span>
+        </div>
+      </div>
+
+      <!-- Center Live Telemetry Pill -->
+      <div class="app-bar__center">
+        <div id="telemetry-pill" class="telemetry-pill" role="status" aria-live="polite">
+          <button type="button" id="telemetry-status-btn" class="telemetry-seg telemetry-seg--status" title="查看校验状态与诊断">
+            <span class="status-dot" id="validation-dot"></span>
+            <span id="validation-label">校验中…</span>
+          </button>
+          <span class="telemetry-sep" aria-hidden="true"></span>
+          <span class="telemetry-seg" title="编译后的输入向量维度">
+            <span class="telemetry-key" data-i18n="telemetry.in">输入</span>
+            <strong class="mono" id="telemetry-input-dim">—</strong>
+          </span>
+          <span class="telemetry-sep" aria-hidden="true"></span>
+          <span class="telemetry-seg telemetry-seg--params" id="telemetry-params-wrap" title="求解器计算的精确模型参数量">
+            <span class="telemetry-key" data-i18n="telemetry.params">参数</span>
+            <strong class="mono" id="telemetry-params">—</strong>
+          </span>
+          <span class="telemetry-sep telemetry-sep--temporal" aria-hidden="true"></span>
+          <span class="telemetry-seg telemetry-seg--temporal" title="时序上下文模式">
+            <span class="telemetry-key" data-i18n="telemetry.temporal">时序</span>
+            <strong id="telemetry-temporal">无</strong>
+          </span>
+          <span class="telemetry-sep" aria-hidden="true"></span>
+          <span id="agent-sync-pill" class="agent-sync-pill" title="实时监听磁盘 graph.json 变更（支持 Agent 直接编辑底层图并热同步到画布）">
+            <span class="agent-sync-pill__dot"></span>
+            <span id="agent-sync-text">实时同步就绪</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="app-bar__right">
+        <div class="icon-group" role="group" aria-label="撤销与重做">
+          <button type="button" id="btn-undo" class="m3-icon-btn" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-redo" class="m3-icon-btn" title="重做 (Ctrl+Shift+Z)" aria-label="重做" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13"/>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" id="btn-open-contract" class="m3-btn m3-btn--tonal" title="查看与编辑 graph.json、spec.json 及数据契约">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+          <span data-i18n="btn.contract">契约</span>
+        </button>
+
+        <button type="button" id="btn-save" class="m3-btn m3-btn--outlined" title="保存计算图到工作区 (Ctrl+S)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+          </svg>
+          <span data-i18n="btn.save">保存</span>
+        </button>
+
+        <button type="button" id="btn-open-train" class="m3-btn m3-btn--filled" title="启动训练并导出 ONNX 推理产物">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="6 3 20 12 6 21 6 3"/>
+          </svg>
+          <span data-i18n="btn.train_export">训练导出 ONNX</span>
+        </button>
+
+        <!-- Bilingual Language Switcher (中文 / EN) -->
+        <div class="lang-switcher" id="lang-switcher" role="group" aria-label="界面语言">
+          <button type="button" class="lang-btn is-active" data-lang="zh" aria-pressed="true" title="简体中文">中</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" title="English">EN</button>
+        </div>
+
+        <!-- 3-State Google Material 3 Theme Switcher -->
+        <div class="theme-switcher" id="theme-switcher" role="group" aria-label="外观主题">
+          <button type="button" class="theme-btn" data-theme="system" title="跟随系统主题" aria-pressed="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+            </svg>
+            <span class="sr-only">跟随系统</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme="light" title="浅色模式" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="sr-only">浅色</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme="dark" title="深色模式" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="sr-only">深色</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 3-Pane Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Left Collapsible Node Palette (264px) -->
+      <aside class="drawer drawer--left" id="palette-drawer" aria-label="节点库">
+        <div class="drawer__header">
+          <div class="drawer__title-wrap">
+            <h2 class="drawer__title" data-i18n="palette.title">节点库</h2>
+            <span class="count-badge mono" id="catalog-count">0</span>
+          </div>
+          <button type="button" id="btn-collapse-left" class="m3-icon-btn m3-icon-btn--sm" title="折叠节点库" aria-label="折叠节点库">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="palette-controls">
+          <div class="search-field">
+            <svg class="search-field__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search" id="palette-search" class="search-field__input" data-i18n-placeholder="palette.search" placeholder="搜索节点…" aria-label="搜索节点库">
+          </div>
+          <button type="button" id="btn-import-spec" class="m3-btn m3-btn--tonal m3-btn--full" title="从本地选择 .graph.json 或 spec.json 文件导入">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <span data-i18n="btn.import_file">导入文件 → 图</span>
+          </button>
+        </div>
+
+        <div class="drawer__body palette-list" id="palette-list">
+          <!-- Populated dynamically from GET /api/catalog -->
+        </div>
+
+        <div class="palette-footer">
+          <span class="palette-tip" data-i18n="palette.tip">点击或拖拽节点到画布 · 支持拖入 .json 文件</span>
+        </div>
+      </aside>
+
+      <!-- Center Infinite Interactive Node Canvas -->
+      <section class="canvas-stage" id="canvas-stage" aria-label="交互式计算图画布" tabindex="0">
+        <!-- Invisible cursor anchor for context menu popover -->
+        <span class="menu-anchor" id="canvas-menu-anchor" aria-hidden="true"></span>
+
+        <!-- Expand drawer floating buttons (shown when side drawers are collapsed) -->
+        <button type="button" id="btn-expand-left" class="drawer-reopen drawer-reopen--left" hidden title="展开节点库" aria-label="展开节点库">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+          <span data-i18n="drawer.palette">节点库</span>
+        </button>
+
+        <button type="button" id="btn-expand-right" class="drawer-reopen drawer-reopen--right" hidden title="展开属性检查器" aria-label="展开属性检查器">
+          <span data-i18n="drawer.inspector">检查器</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+
+        <!-- Dynamic Status Hint Banner (e.g. while wiring) -->
+        <div id="canvas-hint" class="canvas-hint" hidden aria-live="polite"></div>
+
+        <!-- Pan/Zoom Transformed World -->
+        <div class="canvas-world" id="canvas-world">
+          <svg class="edges-layer" id="edges-svg" aria-hidden="true">
+            <defs>
+              <filter id="pulse-glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="3" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <g id="edges-group"></g>
+            <g id="ghost-edge-group"></g>
+            <g id="pulses-group"></g>
+          </svg>
+          <div class="nodes-layer" id="nodes-layer"></div>
+        </div>
+
+        <!-- Empty Canvas State -->
+        <div id="canvas-empty" class="canvas-empty" hidden>
+          <div class="canvas-empty__card">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <rect x="6" y="10" width="14" height="10" rx="3" stroke="var(--cat-sensor)"/>
+              <rect x="28" y="10" width="14" height="10" rx="3" stroke="var(--cat-model)"/>
+              <rect x="17" y="28" width="14" height="10" rx="3" stroke="var(--cat-head)"/>
+              <path d="M20 15h8M35 20v3a5 5 0 0 1-5 5h-6" stroke-dasharray="3 3"/>
+            </svg>
+            <h3 data-i18n="canvas.empty_title">画布暂无节点</h3>
+            <p data-i18n="canvas.empty_desc">从左侧节点库拖拽节点、拖入本地 JSON 文件，或在顶部选择预置模板快速开始。</p>
+          </div>
+        </div>
+
+        <!-- Port Hover Tooltip -->
+        <div id="port-tooltip" class="port-tooltip" hidden role="tooltip"></div>
+
+        <!-- Bottom-Left Floating Canvas Toolbar -->
+        <div class="canvas-toolbar" role="toolbar" aria-label="画布视图控制">
+          <button type="button" id="btn-zoom-out" class="toolbar-btn" title="缩小" aria-label="缩小">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <button type="button" id="btn-zoom-reset" class="toolbar-btn toolbar-btn--zoom mono" title="重置为 100%">100%</button>
+          <button type="button" id="btn-zoom-in" class="toolbar-btn" title="放大" aria-label="放大">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </button>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <button type="button" id="btn-fit-view" class="toolbar-btn toolbar-btn--labeled" title="适配画布 (F)">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <span data-i18n="btn.fit">适配</span>
+          </button>
+          <button type="button" id="btn-auto-layout" class="toolbar-btn toolbar-btn--labeled" title="按拓扑层次自动排列节点">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.5h4M17.5 10v4"/></svg>
+            <span data-i18n="btn.layout">整理</span>
+          </button>
+          <button type="button" id="btn-snap-toggle" class="toolbar-btn toolbar-btn--labeled is-active" aria-pressed="true" title="开关 16px 网格吸附">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="1.5"/><circle cx="12" cy="6" r="1.5"/><circle cx="18" cy="6" r="1.5"/><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/><circle cx="6" cy="18" r="1.5"/><circle cx="12" cy="18" r="1.5"/><circle cx="18" cy="18" r="1.5"/></svg>
+            <span data-i18n="btn.snap">吸附</span>
+          </button>
+          <span class="toolbar-sep" aria-hidden="true"></span>
+          <button type="button" id="btn-add-menu-trigger" class="toolbar-btn toolbar-btn--labeled" popovertarget="canvas-context-menu" aria-haspopup="menu" aria-expanded="false" title="打开快速添加节点菜单">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="btn.add">添加</span>
+          </button>
+        </div>
+
+        <!-- Bottom-Right Interactive Minimap -->
+        <div class="minimap-card" aria-label="画布小地图">
+          <canvas id="minimap-canvas" width="188" height="120"></canvas>
+          <span class="minimap-card__label mono" id="minimap-stats">0 节点</span>
+        </div>
+
+        <!-- Native Popover Canvas Context Menu -->
+        <div popover="auto" id="canvas-context-menu" class="context-menu" aria-label="画布快捷菜单">
+          <div class="context-menu__search-wrap">
+            <input type="search" id="context-menu-search" class="context-menu__search" data-i18n-placeholder="canvas.ctx_search" placeholder="快速添加节点…" aria-label="筛选可添加节点">
+          </div>
+          <div class="context-menu__list" id="context-menu-list" role="menu"></div>
+          <div class="context-menu__actions" role="menu">
+            <button type="button" class="context-menu__item" data-action="auto-layout" role="menuitem" data-i18n="canvas.ctx_layout">自动整理布局</button>
+            <button type="button" class="context-menu__item" data-action="fit-view" role="menuitem" data-i18n="canvas.ctx_fit">适配画布视图 (F)</button>
+            <button type="button" class="context-menu__item context-menu__item--danger" data-action="delete-selected" id="ctx-delete-btn" role="menuitem" data-i18n="canvas.ctx_delete" hidden>删除当前选中项</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Collapsible Contextual Inspector (340px) -->
+      <aside class="drawer drawer--right" id="inspector-drawer" aria-label="属性检查器与实时探针">
+        <div class="drawer__header drawer__header--tabs">
+          <div class="m3-tabs" role="tablist" aria-label="右侧面板切换">
+            <button type="button" class="m3-tab is-active" id="tab-props" role="tab" aria-selected="true" aria-controls="panel-props" data-i18n="tab.props">属性配置</button>
+            <button type="button" class="m3-tab" id="tab-runtime" role="tab" aria-selected="false" aria-controls="panel-runtime">
+              <span data-i18n="tab.runtime">训练与探针</span>
+              <span class="tab-badge" id="train-live-dot" hidden></span>
+            </button>
+          </div>
+          <button type="button" id="btn-collapse-right" class="m3-icon-btn m3-icon-btn--sm" title="折叠检查器" aria-label="折叠检查器">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Tab Panel 1: Properties / Diagnostics / Graph Overview -->
+        <div class="drawer__body inspector-panel" id="panel-props" role="tabpanel" aria-labelledby="tab-props">
+          <div id="inspector-props-content"></div>
+        </div>
+
+        <!-- Tab Panel 2: Live Training Monitor & Inference Probe -->
+        <div class="drawer__body inspector-panel" id="panel-runtime" role="tabpanel" aria-labelledby="tab-runtime" hidden>
+          <!-- Training Monitor Section -->
+          <section class="inspector-card" aria-labelledby="train-monitor-heading">
+            <div class="inspector-card__header">
+              <h3 id="train-monitor-heading" data-i18n="train.title">训练监控 · ONNX 导出</h3>
+              <span class="status-chip" id="train-status-chip" data-i18n="train.idle">空闲</span>
+            </div>
+
+            <div class="train-progress-wrap">
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="train-progress-track">
+                <div class="progress-fill" id="train-progress-fill" style="width: 0%"></div>
+              </div>
+              <div class="train-progress-meta mono">
+                <span id="train-epoch-text" data-i18n="train.not_started">尚未运行训练</span>
+                <span id="train-pct-text">0%</span>
+              </div>
+            </div>
+
+            <!-- Inline SVG Dual-Line Loss Chart -->
+            <div class="loss-chart-box">
+              <svg id="loss-chart-svg" class="loss-chart-svg" viewBox="0 0 288 124" aria-label="训练与验证损失曲线">
+                <g id="loss-chart-grid"></g>
+                <path id="loss-line-train" class="loss-line loss-line--train" fill="none" d=""/>
+                <path id="loss-line-val" class="loss-line loss-line--val" fill="none" d=""/>
+              </svg>
+              <div class="loss-chart-legend">
+                <span class="legend-item"><i class="legend-dot legend-dot--train"></i><span data-i18n="train.loss_train">训练损失</span> <strong class="mono" id="loss-train-val">—</strong></span>
+                <span class="legend-item"><i class="legend-dot legend-dot--val"></i><span data-i18n="train.loss_val">验证损失</span> <strong class="mono" id="loss-val-val">—</strong></span>
+              </div>
+            </div>
+
+            <!-- Benchmark & Artifact Readout -->
+            <div class="metrics-grid" id="train-metrics-grid">
+              <div class="metric-tile">
+                <span class="metric-tile__label" data-i18n="train.p50">推理 p50</span>
+                <strong class="metric-tile__val mono" id="bench-p50">—</strong>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-tile__label" data-i18n="train.hz">峰值频率</span>
+                <strong class="metric-tile__val mono" id="bench-hz">—</strong>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-tile__label" data-i18n="train.metric">验证指标</span>
+                <strong class="metric-tile__val mono" id="bench-metric">—</strong>
+              </div>
+            </div>
+
+            <div class="artifact-row" id="artifact-row" hidden>
+              <span class="artifact-row__label" data-i18n="train.artifact_dir">产物目录</span>
+              <code class="artifact-row__path mono" id="artifact-dir-text"></code>
+              <button type="button" id="btn-copy-artifact" class="m3-icon-btn m3-icon-btn--sm" title="复制产物路径" aria-label="复制产物路径">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+
+            <div class="train-error-banner" id="train-error-banner" hidden></div>
+
+            <div class="inspector-btn-row">
+              <button type="button" id="btn-runtime-train" class="m3-btn m3-btn--filled m3-btn--sm" data-i18n="btn.config_train">配置并训练</button>
+              <button type="button" id="btn-export-blueprint" class="m3-btn m3-btn--tonal m3-btn--sm" data-i18n="btn.export_blueprint">导出蓝图</button>
+            </div>
+          </section>
+
+          <!-- Live Inference Probe (DecisionRunner Sandbox) -->
+          <section class="inspector-card" aria-labelledby="probe-heading">
+            <div class="inspector-card__header">
+              <h3 id="probe-heading" data-i18n="probe.title">实时推理探针</h3>
+              <span class="latency-pill mono" id="probe-latency-pill">0.00 ms</span>
+            </div>
+
+            <div class="probe-controls">
+              <button type="button" id="btn-probe-step" class="m3-btn m3-btn--filled m3-btn--sm" data-i18n="btn.probe_step">单步推理</button>
+              <button type="button" id="btn-probe-run" class="m3-btn m3-btn--tonal m3-btn--sm" data-i18n="btn.probe_run">连续运行 (5Hz)</button>
+              <button type="button" id="btn-probe-reset" class="m3-btn m3-btn--outlined m3-btn--sm" data-i18n="btn.probe_reset" title="重置 GRU / FrameStack 时序隐藏状态">重置状态</button>
+            </div>
+
+            <!-- Temperature & Input Stimulus -->
+            <div class="probe-subcontrols">
+              <label class="inline-slider-field">
+                <span><span data-i18n="probe.temp">采样温度</span> <strong class="mono" id="probe-temp-val">1.00</strong></span>
+                <input type="range" id="probe-temp-slider" min="0" max="2" step="0.05" value="1">
+              </label>
+
+              <div class="probe-stimulus-row">
+                <span class="field-label" data-i18n="probe.stimulus">观测激励</span>
+                <div class="segmented-mini" role="group" aria-label="输入观测模式">
+                  <button type="button" class="seg-mini-btn is-active" data-stimulus="random" data-i18n="probe.stim_random">随机向量</button>
+                  <button type="button" class="seg-mini-btn" data-stimulus="zeros" data-i18n="probe.stim_zeros">全零</button>
+                  <button type="button" class="seg-mini-btn" data-stimulus="custom" data-i18n="probe.stim_custom">自定义</button>
+                </div>
+              </div>
+
+              <div id="probe-custom-wrap" class="probe-custom-wrap" hidden>
+                <textarea id="probe-custom-input" class="m3-textarea mono" rows="2" data-i18n-placeholder="probe.custom_ph" placeholder='例如: [0.1, -0.4, 0.8, ...] 或 {"obs": [...]}'></textarea>
+              </div>
+            </div>
+
+            <!-- Interactive Legal Action Mask Toggles -->
+            <div id="probe-mask-section" class="probe-mask-section" hidden>
+              <div class="probe-mask-header">
+                <span class="field-label" data-i18n="probe.mask_title">合法动作掩码</span>
+                <button type="button" id="btn-mask-all" class="link-btn" data-i18n="btn.mask_all">全部允许</button>
+              </div>
+              <div id="probe-mask-chips" class="mask-chips"></div>
+            </div>
+
+            <!-- Live Head Output Visualization -->
+            <div id="probe-outputs" class="probe-outputs">
+              <p class="muted-empty" data-i18n="probe.empty">点击「单步推理」或「连续运行」测试决策模型输出与画布信号流。</p>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Native Modal 1: Contract & Blueprint Viewer/Editor -->
+  <dialog id="contract-dialog" class="m3-dialog m3-dialog--lg" closedby="any" aria-labelledby="contract-dialog-title">
+    <div class="m3-dialog__header">
+      <h1 id="contract-dialog-title" class="m3-dialog__title" data-i18n="dialog.contract_title">JSON 契约与编译产物</h1>
+      <form method="dialog">
+        <button type="submit" class="m3-icon-btn" aria-label="关闭对话框" value="close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="m3-dialog__tabs" role="tablist" aria-label="契约文件切换">
+      <button type="button" class="m3-tab is-active" data-contract-tab="graph" role="tab" aria-selected="true" data-i18n="dialog.tab_graph">计算图 (graph.json)</button>
+      <button type="button" class="m3-tab" data-contract-tab="spec" role="tab" aria-selected="false" data-i18n="dialog.tab_spec">模型规格 (spec.json)</button>
+      <button type="button" class="m3-tab" data-contract-tab="data_contract" role="tab" aria-selected="false" data-i18n="dialog.tab_dc">数据契约</button>
+    </div>
+
+    <div class="m3-dialog__body">
+      <div class="code-toolbar">
+        <span id="contract-meta-hint" class="muted-text mono">实时同步当前画布拓扑</span>
+        <div class="code-toolbar__actions">
+          <button type="button" id="btn-contract-format" class="m3-btn m3-btn--outlined m3-btn--sm" data-i18n="btn.format">格式化</button>
+          <button type="button" id="btn-contract-copy" class="m3-btn m3-btn--tonal m3-btn--sm" data-i18n="btn.copy_json">复制 JSON</button>
+        </div>
+      </div>
+      <textarea id="contract-editor" class="contract-editor mono" spellcheck="false" autofocus aria-label="JSON 契约编辑器"></textarea>
+      <div id="contract-error" class="form-error" hidden></div>
+    </div>
+
+    <div class="m3-dialog__footer">
+      <form method="dialog">
+        <button type="submit" class="m3-btn m3-btn--outlined" value="cancel" data-i18n="btn.close">关闭</button>
+      </form>
+      <button type="button" id="btn-contract-apply" class="m3-btn m3-btn--filled" data-i18n="btn.apply_graph">应用 graph.json 到画布</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal 2: Train & Export ONNX -->
+  <dialog id="train-dialog" class="m3-dialog" closedby="any" aria-labelledby="train-dialog-title">
+    <div class="m3-dialog__header">
+      <h1 id="train-dialog-title" class="m3-dialog__title" data-i18n="dialog.train_title">训练决策模型并导出 ONNX</h1>
+      <form method="dialog">
+        <button type="submit" class="m3-icon-btn" aria-label="关闭对话框" value="close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <form id="train-form" class="m3-dialog__body m3-form">
+      <div class="form-row">
+        <label class="switch-row">
+          <input type="checkbox" id="train-use-synthetic" checked autofocus>
+          <span>
+            <strong data-i18n="dialog.train_syn_title">使用合成基准数据集快速验证</strong>
+            <small data-i18n="dialog.train_syn_desc">无需外部数据文件，自动按当前图契约生成样本并验证 ONNX 导出延迟</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="form-grid-2">
+        <label class="m3-field" id="field-synthetic-samples">
+          <span data-i18n="dialog.train_samples">合成样本数</span>
+          <input type="number" id="train-synthetic-samples" class="m3-input mono" value="512" min="32" max="100000" step="32">
+        </label>
+        <label class="m3-field">
+          <span data-i18n="dialog.train_epochs">训练轮数</span>
+          <input type="number" id="train-epochs" class="m3-input mono" value="12" min="1" max="500" step="1">
+        </label>
+      </div>
+
+      <label class="m3-field" id="field-data-path" hidden>
+        <span data-i18n="dialog.train_data_path">数据集路径 (.jsonl / .npz)</span>
+        <input type="text" id="train-data-path" class="m3-input mono" placeholder="./data/train.npz">
+      </label>
+
+      <label class="m3-field">
+        <span data-i18n="dialog.train_out_dir">导出目录（留空则使用默认工作区目录）</span>
+        <input type="text" id="train-out-dir" class="m3-input mono" placeholder="runs/studio_...">
+      </label>
+
+      <div id="train-form-error" class="form-error" hidden></div>
+    </form>
+
+    <div class="m3-dialog__footer">
+      <form method="dialog">
+        <button type="submit" class="m3-btn m3-btn--outlined" value="cancel" data-i18n="btn.cancel">取消</button>
+      </form>
+      <button type="button" id="btn-start-train" class="m3-btn m3-btn--filled" data-i18n="btn.start_train">开始训练并导出</button>
+    </div>
+  </dialog>
+
+  <!-- Native Modal 3: Import File (.graph.json / spec.json) -> Visual Graph -->
+  <dialog id="import-spec-dialog" class="m3-dialog" closedby="any" aria-labelledby="import-spec-title">
+    <div class="m3-dialog__header">
+      <h1 id="import-spec-title" class="m3-dialog__title" data-i18n="dialog.import_title">从本地文件导入计算图或模型规格</h1>
+      <form method="dialog">
+        <button type="submit" class="m3-icon-btn" aria-label="关闭对话框" value="close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </form>
+    </div>
+
+    <div class="m3-dialog__body m3-form">
+      <p class="muted-text" data-i18n-html="dialog.import_desc">选择本地的 <code>.graph.json</code> 计算图或 <code>spec.json</code>（v1/v2 模型规格），系统会自动识别格式并载入画布。</p>
+
+      <input type="file" id="import-file-input" accept=".json,.graph.json,application/json" hidden>
+
+      <div id="import-dropzone" class="file-dropzone" role="button" tabindex="0" autofocus>
+        <div class="file-dropzone__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <strong class="file-dropzone__title" data-i18n="dialog.import_drop_title">点击选择文件，或拖拽 JSON 文件到此处</strong>
+        <span class="file-dropzone__sub" data-i18n="dialog.import_drop_sub">支持 .graph.json 计算图 与 spec.json 模型规格文件</span>
+        <button type="button" id="btn-browse-import-file" class="m3-btn m3-btn--tonal m3-btn--sm" data-i18n="btn.choose_file">选择本地文件…</button>
+      </div>
+
+      <div id="import-file-preview" class="file-preview-card" hidden>
+        <div class="file-preview-card__info">
+          <div class="file-preview-card__top">
+            <strong class="mono" id="import-file-name"></strong>
+            <span class="category-pill" id="import-file-kind" style="--pill-color: var(--primary)"></span>
+          </div>
+          <span class="muted-text mono" id="import-file-meta"></span>
+        </div>
+        <button type="button" id="btn-change-import-file" class="m3-btn m3-btn--outlined m3-btn--sm" data-i18n="btn.change_file">重新选择</button>
+      </div>
+
+      <details class="import-paste-details" id="import-paste-details">
+        <summary data-i18n="dialog.import_paste_summary">高级：手动粘贴 JSON 内容（可选）</summary>
+        <textarea id="import-spec-textarea" class="contract-editor contract-editor--sm mono" spellcheck="false" placeholder='{"input_dim": 32, "target_params": 64000, ...}' aria-label="JSON 内容"></textarea>
+      </details>
+
+      <div id="import-spec-error" class="form-error" hidden></div>
+    </div>
+
+    <div class="m3-dialog__footer">
+      <form method="dialog">
+        <button type="submit" class="m3-btn m3-btn--outlined" value="cancel" data-i18n="btn.cancel">取消</button>
+      </form>
+      <button type="button" id="btn-confirm-import-spec" class="m3-btn m3-btn--filled" data-i18n="btn.import_confirm">导入并载入画布</button>
+    </div>
+  </dialog>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

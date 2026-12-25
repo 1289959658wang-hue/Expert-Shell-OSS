@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "name": "drone_gru_adaptive_scale_m",
+  "description": "M parameter scaling rung of drone_gru_adaptive for marginal return & inflection analysis.",
+  "nodes": [
+    {
+      "id": "s_kinematics",
+      "type": "state_block",
+      "title": "Kinematics & Tracking Error (18D)",
+      "x": 60.0,
+      "y": 80.0,
+      "params": {
+        "block_name": "kinematics_error",
+        "dim": 18,
+        "description": "pos_err(3), vel_err(3), vel_w(3), acc_ref(3), lookahead(3), yaw_err_sincos(2), yaw_rate_ref(1)"
+      }
+    },
+    {
+      "id": "s_attitude_imu",
+      "type": "state_block",
+      "title": "Attitude, Onboard IMU & Prev Thrust (19D)",
+      "x": 60.0,
+      "y": 300.0,
+      "params": {
+        "block_name": "attitude_imu",
+        "dim": 19,
+        "description": "rot_6d(6), body_z(3), omega_b(3), acc_imu_b(3), u_prev(4)"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "Onboard Telemetry Packer (37D)",
+      "x": 380.0,
+      "y": 190.0,
+      "params": {
+        "order_override": "kinematics_error,attitude_imu"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Z-Score Normalization",
+      "x": 680.0,
+      "y": 190.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 8.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "temporal_gru",
+      "type": "temporal",
+      "title": "Stateful GRU Observer (96D)",
+      "x": 980.0,
+      "y": 190.0,
+      "params": {
+        "mode": "gru",
+        "gru_hidden_dim": 160,
+        "gru_layers": 1
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "ResMLP + GRU Backbone (~90K)",
+      "x": 1280.0,
+      "y": 190.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 260000,
+        "num_layers": 2,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.01,
+        "l2": 2e-05
+      }
+    },
+    {
+      "id": "head_thrust",
+      "type": "head_continuous",
+      "title": "4-Rotor Normalized Thrust [0,1]^4",
+      "x": 1600.0,
+      "y": 190.0,
+      "params": {
+        "head_name": "thrust",
+        "dim": 4,
+        "range_lo": 0.0,
+        "range_hi": 1.0,
+        "bound_mode": "sigmoid",
+        "distribution": "point",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "Quadrotor Sequence DAgger Dataset",
+      "x": 1600.0,
+      "y": 420.0,
+      "params": {
+        "data_path": "artifacts/showcases/quadrotor_3d/datasets/quadrotor_seq.npz",
+        "use_synthetic": false,
+        "synthetic_samples": 1000
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "Sequence Trainer & ONNX Exporter",
+      "x": 1920.0,
+      "y": 320.0,
+      "params": {
+        "epochs": 50,
+        "batch_size": 32,
+        "lr": 0.003,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 14,
+        "seed": 42,
+        "out_dir": "artifacts/showcases/quadrotor_3d/drone_gru_adaptive_scale_m"
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Rotor Command Selector",
+      "x": 1920.0,
+      "y": 100.0,
+      "params": {
+        "policy_head": "thrust",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "ESC 4-Rotor PWM Mixer",
+      "x": 2240.0,
+      "y": 100.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "Quadrotor ESCs (M1-M4)"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_kin_pack",
+      "source": "s_kinematics",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_imu_pack",
+      "source": "s_attitude_imu",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_pack_prep",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_prep_gru",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "temporal_gru",
+      "target_port": "features"
+    },
+    {
+      "id": "e_gru_bb",
+      "source": "temporal_gru",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_bb_thrust",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_thrust",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_thrust_sel",
+      "source": "head_thrust",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_sel_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    },
+    {
+      "id": "e_thrust_tr",
+      "source": "head_thrust",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ds_tr",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    }
+  ]
+}

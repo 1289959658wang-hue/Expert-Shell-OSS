@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "name": "SwiGLU-Res 8x15 Trajectory Benchmark (~2.6M)",
+  "description": "Generic 470D multi-block SwiGLU-Res trajectory benchmark (~2.59M params) outputting an 8-step x 15-DOF bounded continuous action chunk.",
+  "nodes": [
+    {
+      "id": "visual_1",
+      "type": "visual_model",
+      "title": "Visual Feature Embedding (32D)",
+      "x": 50.0,
+      "y": 40.0,
+      "params": {
+        "visual_emb_dim": 32,
+        "spatial_grid_dim": 0,
+        "include_salience": false,
+        "include_roi_box": false,
+        "model_path": ""
+      }
+    },
+    {
+      "id": "state_1",
+      "type": "state_block",
+      "title": "Context Embedding (384D)",
+      "x": 50.0,
+      "y": 188.0,
+      "params": {
+        "block_name": "context_emb",
+        "dim": 384,
+        "description": "Numeric block (context_emb)"
+      }
+    },
+    {
+      "id": "state_2",
+      "type": "state_block",
+      "title": "Kinematic Scalars (16D)",
+      "x": 50.0,
+      "y": 336.0,
+      "params": {
+        "block_name": "kinematic_scalars",
+        "dim": 16,
+        "description": "Numeric block (kinematic_scalars)"
+      }
+    },
+    {
+      "id": "state_3",
+      "type": "state_block",
+      "title": "Phase State (8D)",
+      "x": 50.0,
+      "y": 484.0,
+      "params": {
+        "block_name": "phase_state_8d",
+        "dim": 8,
+        "description": "Numeric block (phase_state_8d)"
+      }
+    },
+    {
+      "id": "state_4",
+      "type": "state_block",
+      "title": "Current Joint Pose p0 (15D)",
+      "x": 50.0,
+      "y": 632.0,
+      "params": {
+        "block_name": "pose_p0_15",
+        "dim": 15,
+        "description": "Numeric block (pose_p0_15)"
+      }
+    },
+    {
+      "id": "state_5",
+      "type": "state_block",
+      "title": "Current Joint Velocity v0 (15D)",
+      "x": 50.0,
+      "y": 780.0,
+      "params": {
+        "block_name": "vel_v0_15",
+        "dim": 15,
+        "description": "Numeric block (vel_v0_15)"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "特征块拼装 (470维)",
+      "x": 370.0,
+      "y": 390.0,
+      "params": {
+        "order_override": "context_emb,visual_emb,kinematic_scalars,phase_state_8d,pose_p0_15,vel_v0_15"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "特征预处理",
+      "x": 670.0,
+      "y": 390.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 8.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "SwiGLU-Res 骨干 (~2.55M)",
+      "x": 970.0,
+      "y": 390.0,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 2549511,
+        "num_layers": 2,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.24,
+        "l2": 0.0
+      }
+    },
+    {
+      "id": "head_1",
+      "type": "head_trajectory",
+      "title": "Head: traj_8x15",
+      "x": 1290.0,
+      "y": 350.0,
+      "params": {
+        "head_name": "traj_8x15",
+        "loss_weight": 1.0,
+        "dim": 15,
+        "horizon": 8,
+        "range_lo": -26.5,
+        "range_hi": 26.5
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "决策输出选择器",
+      "x": 1610.0,
+      "y": 280.0,
+      "params": {
+        "policy_head": "traj_8x15",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "Trajectory 5Hz 轨迹驱动出口",
+      "x": 1930.0,
+      "y": 280.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "l2a-daemon 流式动作块"
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "swiglu_traj_2m 数据源",
+      "x": 1290.0,
+      "y": 570.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "训练与 ONNX 导出器",
+      "x": 1610.0,
+      "y": 520.0,
+      "params": {
+        "epochs": 30,
+        "batch_size": 64,
+        "lr": 0.003,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 10,
+        "seed": 42,
+        "out_dir": "artifacts/bench_swiglu_traj_2m"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_state_1_block_packer",
+      "source": "state_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_visual_1_visual_emb_packer",
+      "source": "visual_1",
+      "source_port": "visual_emb",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_state_2_block_packer",
+      "source": "state_2",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_state_3_block_packer",
+      "source": "state_3",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_state_4_block_packer",
+      "source": "state_4",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_state_5_block_packer",
+      "source": "state_5",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_packer_preprocess",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_preprocess_1_backbone",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_backbone_head_1",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_1",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_head_1_selector",
+      "source": "head_1",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_head_1_trainer",
+      "source": "head_1",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_dataset_trainer",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_selector_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    }
+  ]
+}

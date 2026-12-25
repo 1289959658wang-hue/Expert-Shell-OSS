@@ -1,0 +1,1792 @@
+{
+  "schema_version": 1,
+  "name": "v3 · 5+1 Independent-Subgraph Sparse Macro-MoE (~75.5M / 33.3M Active)",
+  "description": "Generic v3 55-node / 106-edge 5+1 Sparse Macro-MoE topology: 1 shared generalist lane + 5 isolated domain-specialist sub-networks dynamically fused by a domain-sparse router with exact zero cross-domain gradient.",
+  "nodes": [
+    {
+      "id": "s_sensor_grid",
+      "type": "state_block",
+      "title": "双标尺 2D空间像素图 (5x16x24)",
+      "x": 40,
+      "y": 40,
+      "params": {
+        "block_name": "sensor_grid_5x16x24",
+        "dim": 1920,
+        "description": "5通道2D光栅: ±4sigma局部定标 + [min,max]全局 + 量能 + TBR + CoordConv"
+      }
+    },
+    {
+      "id": "s_stream_kinem",
+      "type": "state_block",
+      "title": "价格动量 (数值)",
+      "x": 40,
+      "y": 360,
+      "params": {
+        "block_name": "stream_kinematics",
+        "dim": 16,
+        "description": "多周期对数收益、EMA偏离、RSI-14、布林位置"
+      }
+    },
+    {
+      "id": "s_stream_geo",
+      "type": "state_block",
+      "title": "2D空间几何数值 (含物理振幅)",
+      "x": 40,
+      "y": 680,
+      "params": {
+        "block_name": "stream_geometry",
+        "dim": 10,
+        "description": "实体比、上下影线比、窗口真实物理振幅 log(max/min)"
+      }
+    },
+    {
+      "id": "s_stream_energy",
+      "type": "state_block",
+      "title": "成交量能量 (独立维度)",
+      "x": 40,
+      "y": 1000,
+      "params": {
+        "block_name": "stream_energy",
+        "dim": 8,
+        "description": "相对成交量、成交额、换手率"
+      }
+    },
+    {
+      "id": "s_stream_flow",
+      "type": "state_block",
+      "title": "流特征 D (通量信号)主动买卖 (独立维度)",
+      "x": 40,
+      "y": 1320,
+      "params": {
+        "block_name": "stream_flow",
+        "dim": 8,
+        "description": "主动买入比、量价背离、盘口不平衡"
+      }
+    },
+    {
+      "id": "s_volatility",
+      "type": "state_block",
+      "title": "尺度指标与回撤体制",
+      "x": 40,
+      "y": 1640,
+      "params": {
+        "block_name": "stream_dynamics",
+        "dim": 10,
+        "description": "实现尺度指标、压缩扩张比、Parkinson、ATR、局部回撤"
+      }
+    },
+    {
+      "id": "s_domain_ctx",
+      "type": "state_block",
+      "title": "跨领域上下文",
+      "x": 40,
+      "y": 1960,
+      "params": {
+        "block_name": "domain_ctx",
+        "dim": 12,
+        "description": "相对基准强弱、市场广度、截面排名、资产上下文"
+      }
+    },
+    {
+      "id": "s_context_ext",
+      "type": "state_block",
+      "title": "异步慢速层 (宏观体制+LLM风控)",
+      "x": 40,
+      "y": 2280,
+      "params": {
+        "block_name": "context_ext",
+        "dim": 10,
+        "description": "异步更新：宏观动量、股债相关、波动压力、事件风控熔断"
+      }
+    },
+    {
+      "id": "s_domain_5d",
+      "type": "state_block",
+      "title": "5域市场机制路由信号 (One-Hot)",
+      "x": 40,
+      "y": 2600,
+      "params": {
+        "block_name": "domain_routing_5d",
+        "dim": 5,
+        "description": "5维市场机制领域桶 One-Hot: [0:多领域宽基, 1:多领域行业, 2:利率国债, 3:商品黄金汇率, 4:全球股指]"
+      }
+    },
+    {
+      "id": "s_ego_pos",
+      "type": "state_block",
+      "title": "第6维: 自身持仓与前置记忆",
+      "x": 40,
+      "y": 2920,
+      "params": {
+        "block_name": "ego_feedback",
+        "dim": 8,
+        "description": "当前仓位、浮盈亏、盈利回吐、持仓时长、T+1可卖比例 (仅接 Stage B)"
+      }
+    },
+    {
+      "id": "exp_context_ext",
+      "type": "backbone",
+      "title": "共享宏观调制编码器 (128D)",
+      "x": 520,
+      "y": 40,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 128,
+        "token_dim": 128,
+        "activation": "silu",
+        "norm": "layernorm",
+        "dropout": 0.15,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "gen_cnn",
+      "type": "bidir_cnn",
+      "title": "通才主网 (Shared): 双向多尺度 CNN (ch=48)",
+      "x": 520,
+      "y": 400,
+      "params": {
+        "expert_name": "gen_spatial_cnn",
+        "in_channels": 5,
+        "grid_h": 16,
+        "grid_w": 24,
+        "num_stages": 4,
+        "base_channels": 48,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 192,
+        "target_params": 0,
+        "dropout": 0.25
+      }
+    },
+    {
+      "id": "gen_kinem_geo",
+      "type": "backbone",
+      "title": "通才主网 (Shared): 价格动量+2D空间几何 (192D)",
+      "x": 520,
+      "y": 700,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "regression",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "gen_vol_orderflow",
+      "type": "backbone",
+      "title": "通才主网 (Shared): 成交量+流特征 D (通量信号) (192D)",
+      "x": 520,
+      "y": 1000,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "gen_vol_cross",
+      "type": "backbone",
+      "title": "通才主网 (Shared): 尺度指标+跨领域 (192D)",
+      "x": 520,
+      "y": 1300,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "regression",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "gen_conv",
+      "type": "attention_converge",
+      "title": "通才主网 (Shared): 跨模态注意力收敛 (256->320D)",
+      "x": 1020,
+      "y": 820,
+      "params": {
+        "stage_name": "gen_converge",
+        "num_layers": 3,
+        "num_heads": 8,
+        "token_dim": 256,
+        "out_dim": 320,
+        "ffn_mult": 3,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.2,
+        "dropout": 0.25,
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "gen_looped",
+      "type": "backbone",
+      "title": "通才主网 (Shared): Looped SwiGLU (512D×6R->384D)",
+      "x": 1520,
+      "y": 820,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 512,
+        "token_dim": 384,
+        "ffn_mult": 5,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.28,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 6,
+        "adaptive_halting": true,
+        "ponder_prior": 0.25,
+        "ponder_kl_weight": 0.002,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "d0_broad_cnn",
+      "type": "bidir_cnn",
+      "title": "Dom0 多领域宽基专网: 双向多尺度 CNN (ch=32)",
+      "x": 520,
+      "y": 1780,
+      "params": {
+        "expert_name": "d0_broad_spatial_cnn",
+        "in_channels": 5,
+        "grid_h": 16,
+        "grid_w": 24,
+        "num_stages": 4,
+        "base_channels": 32,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 128,
+        "target_params": 0,
+        "dropout": 0.25
+      }
+    },
+    {
+      "id": "d0_broad_kinem_geo",
+      "type": "backbone",
+      "title": "Dom0 多领域宽基专网: 价格动量+2D空间几何 (128D)",
+      "x": 520,
+      "y": 2080,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 128,
+        "token_dim": 128,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d0_broad_vol_orderflow",
+      "type": "backbone",
+      "title": "Dom0 多领域宽基专网: 成交量+流特征 D (通量信号) (128D)",
+      "x": 520,
+      "y": 2380,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 128,
+        "token_dim": 128,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d0_broad_vol_cross",
+      "type": "backbone",
+      "title": "Dom0 多领域宽基专网: 尺度指标+跨领域 (128D)",
+      "x": 520,
+      "y": 2680,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 128,
+        "token_dim": 128,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d0_broad_conv",
+      "type": "attention_converge",
+      "title": "Dom0 多领域宽基专网: 跨模态注意力收敛 (192->256D)",
+      "x": 1020,
+      "y": 2200,
+      "params": {
+        "stage_name": "d0_broad_converge",
+        "num_layers": 3,
+        "num_heads": 8,
+        "token_dim": 192,
+        "out_dim": 256,
+        "ffn_mult": 3,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.2,
+        "dropout": 0.25,
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d0_broad_looped",
+      "type": "backbone",
+      "title": "Dom0 多领域宽基专网: Looped SwiGLU (320D×5R->384D)",
+      "x": 1520,
+      "y": 2200,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 320,
+        "token_dim": 384,
+        "ffn_mult": 6,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.28,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 5,
+        "adaptive_halting": true,
+        "ponder_prior": 0.25,
+        "ponder_kl_weight": 0.002,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "d1_sector_cnn",
+      "type": "bidir_cnn",
+      "title": "Dom1 多领域行业轮动专网: 双向多尺度 CNN (ch=48)",
+      "x": 520,
+      "y": 3160,
+      "params": {
+        "expert_name": "d1_sector_spatial_cnn",
+        "in_channels": 5,
+        "grid_h": 16,
+        "grid_w": 24,
+        "num_stages": 4,
+        "base_channels": 48,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 192,
+        "target_params": 0,
+        "dropout": 0.25
+      }
+    },
+    {
+      "id": "d1_sector_kinem_geo",
+      "type": "backbone",
+      "title": "Dom1 多领域行业轮动专网: 价格动量+2D空间几何 (192D)",
+      "x": 520,
+      "y": 3460,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d1_sector_vol_orderflow",
+      "type": "backbone",
+      "title": "Dom1 多领域行业轮动专网: 成交量+流特征 D (通量信号) (192D)",
+      "x": 520,
+      "y": 3760,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d1_sector_vol_cross",
+      "type": "backbone",
+      "title": "Dom1 多领域行业轮动专网: 尺度指标+跨领域 (192D)",
+      "x": 520,
+      "y": 4060,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d1_sector_conv",
+      "type": "attention_converge",
+      "title": "Dom1 多领域行业轮动专网: 跨模态注意力收敛 (256->320D)",
+      "x": 1020,
+      "y": 3580,
+      "params": {
+        "stage_name": "d1_sector_converge",
+        "num_layers": 3,
+        "num_heads": 8,
+        "token_dim": 256,
+        "out_dim": 320,
+        "ffn_mult": 3,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.2,
+        "dropout": 0.25,
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d1_sector_looped",
+      "type": "backbone",
+      "title": "Dom1 多领域行业轮动专网: Looped SwiGLU (512D×6R->384D)",
+      "x": 1520,
+      "y": 3580,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 512,
+        "token_dim": 384,
+        "ffn_mult": 5,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.28,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 6,
+        "adaptive_halting": true,
+        "ponder_prior": 0.25,
+        "ponder_kl_weight": 0.002,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "d2_rates_cnn",
+      "type": "bidir_cnn",
+      "title": "Dom2 利率国债专网: 双向多尺度 CNN (ch=32)",
+      "x": 520,
+      "y": 4540,
+      "params": {
+        "expert_name": "d2_rates_spatial_cnn",
+        "in_channels": 5,
+        "grid_h": 16,
+        "grid_w": 24,
+        "num_stages": 4,
+        "base_channels": 32,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 128,
+        "target_params": 0,
+        "dropout": 0.25
+      }
+    },
+    {
+      "id": "d2_rates_kinem_geo",
+      "type": "backbone",
+      "title": "Dom2 利率国债专网: 价格动量+2D空间几何 (128D)",
+      "x": 520,
+      "y": 4840,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 128,
+        "token_dim": 128,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d2_rates_vol_orderflow",
+      "type": "backbone",
+      "title": "Dom2 利率国债专网: 成交量+流特征 D (通量信号) (128D)",
+      "x": 520,
+      "y": 5140,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 128,
+        "token_dim": 128,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d2_rates_vol_cross",
+      "type": "backbone",
+      "title": "Dom2 利率国债专网: 尺度指标+跨领域 (128D)",
+      "x": 520,
+      "y": 5440,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 128,
+        "token_dim": 128,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d2_rates_conv",
+      "type": "attention_converge",
+      "title": "Dom2 利率国债专网: 跨模态注意力收敛 (192->256D)",
+      "x": 1020,
+      "y": 4960,
+      "params": {
+        "stage_name": "d2_rates_converge",
+        "num_layers": 3,
+        "num_heads": 8,
+        "token_dim": 192,
+        "out_dim": 256,
+        "ffn_mult": 3,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.2,
+        "dropout": 0.25,
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d2_rates_looped",
+      "type": "backbone",
+      "title": "Dom2 利率国债专网: Looped SwiGLU (320D×5R->384D)",
+      "x": 1520,
+      "y": 4960,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 320,
+        "token_dim": 384,
+        "ffn_mult": 6,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.28,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 5,
+        "adaptive_halting": true,
+        "ponder_prior": 0.25,
+        "ponder_kl_weight": 0.002,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "d3_cmdty_cnn",
+      "type": "bidir_cnn",
+      "title": "Dom3 商品黄金汇率专网: 双向多尺度 CNN (ch=48)",
+      "x": 520,
+      "y": 5920,
+      "params": {
+        "expert_name": "d3_cmdty_spatial_cnn",
+        "in_channels": 5,
+        "grid_h": 16,
+        "grid_w": 24,
+        "num_stages": 4,
+        "base_channels": 48,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 192,
+        "target_params": 0,
+        "dropout": 0.25
+      }
+    },
+    {
+      "id": "d3_cmdty_kinem_geo",
+      "type": "backbone",
+      "title": "Dom3 商品黄金汇率专网: 价格动量+2D空间几何 (192D)",
+      "x": 520,
+      "y": 6220,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d3_cmdty_vol_orderflow",
+      "type": "backbone",
+      "title": "Dom3 商品黄金汇率专网: 成交量+流特征 D (通量信号) (192D)",
+      "x": 520,
+      "y": 6520,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d3_cmdty_vol_cross",
+      "type": "backbone",
+      "title": "Dom3 商品黄金汇率专网: 尺度指标+跨领域 (192D)",
+      "x": 520,
+      "y": 6820,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d3_cmdty_conv",
+      "type": "attention_converge",
+      "title": "Dom3 商品黄金汇率专网: 跨模态注意力收敛 (256->320D)",
+      "x": 1020,
+      "y": 6340,
+      "params": {
+        "stage_name": "d3_cmdty_converge",
+        "num_layers": 3,
+        "num_heads": 8,
+        "token_dim": 256,
+        "out_dim": 320,
+        "ffn_mult": 3,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.2,
+        "dropout": 0.25,
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d3_cmdty_looped",
+      "type": "backbone",
+      "title": "Dom3 商品黄金汇率专网: Looped SwiGLU (448D×6R->384D)",
+      "x": 1520,
+      "y": 6340,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 448,
+        "token_dim": 384,
+        "ffn_mult": 5,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.28,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 6,
+        "adaptive_halting": true,
+        "ponder_prior": 0.25,
+        "ponder_kl_weight": 0.002,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "d4_global_cnn",
+      "type": "bidir_cnn",
+      "title": "Dom4 全球股指专网: 双向多尺度 CNN (ch=48)",
+      "x": 520,
+      "y": 7300,
+      "params": {
+        "expert_name": "d4_global_spatial_cnn",
+        "in_channels": 5,
+        "grid_h": 16,
+        "grid_w": 24,
+        "num_stages": 4,
+        "base_channels": 48,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 192,
+        "target_params": 0,
+        "dropout": 0.25
+      }
+    },
+    {
+      "id": "d4_global_kinem_geo",
+      "type": "backbone",
+      "title": "Dom4 全球股指专网: 价格动量+2D空间几何 (192D)",
+      "x": 520,
+      "y": 7600,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d4_global_vol_orderflow",
+      "type": "backbone",
+      "title": "Dom4 全球股指专网: 成交量+流特征 D (通量信号) (192D)",
+      "x": 520,
+      "y": 7900,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d4_global_vol_cross",
+      "type": "backbone",
+      "title": "Dom4 全球股指专网: 尺度指标+跨领域 (192D)",
+      "x": 520,
+      "y": 8200,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 192,
+        "token_dim": 192,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d4_global_conv",
+      "type": "attention_converge",
+      "title": "Dom4 全球股指专网: 跨模态注意力收敛 (256->320D)",
+      "x": 1020,
+      "y": 7720,
+      "params": {
+        "stage_name": "d4_global_converge",
+        "num_layers": 3,
+        "num_heads": 8,
+        "token_dim": 256,
+        "out_dim": 320,
+        "ffn_mult": 3,
+        "routing_mode": "attention_gate",
+        "modality_dropout": 0.2,
+        "dropout": 0.25,
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "d4_global_looped",
+      "type": "backbone",
+      "title": "Dom4 全球股指专网: Looped SwiGLU (448D×6R->384D)",
+      "x": 1520,
+      "y": 7720,
+      "params": {
+        "arch": "swiglu_res",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 448,
+        "token_dim": 384,
+        "ffn_mult": 5,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.28,
+        "l2": 0.02,
+        "aux_head": "none",
+        "loop_steps": 6,
+        "adaptive_halting": true,
+        "ponder_prior": 0.25,
+        "ponder_kl_weight": 0.002,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "router_macro_moe",
+      "type": "attention_converge",
+      "title": "Macro-MoE 稀疏分支路由器 (1通才 + 5域专网)",
+      "x": 2040,
+      "y": 4200,
+      "params": {
+        "stage_name": "macro_moe_router",
+        "num_layers": 1,
+        "num_heads": 8,
+        "token_dim": 384,
+        "out_dim": 384,
+        "ffn_mult": 2.5,
+        "routing_mode": "domain_sparse_router",
+        "has_shared_branch": true,
+        "num_domains": 5,
+        "domain_block": "domain_routing_5d",
+        "domain_slice_offset": -5,
+        "modality_dropout": 0.1,
+        "dropout": 0.2,
+        "loop_steps": 1,
+        "adaptive_halting": false
+      }
+    },
+    {
+      "id": "head_action_evid",
+      "type": "head_categorical",
+      "title": "Evidential 方向与拒识头",
+      "x": 2560,
+      "y": 3700,
+      "params": {
+        "head_name": "action",
+        "dim": 3,
+        "class_names": "short,flat,long",
+        "loss": "auto",
+        "uncertainty_mode": "evidential",
+        "density_gate": true,
+        "abstain_vacuity_max": 0.65,
+        "loss_weight": 1
+      }
+    },
+    {
+      "id": "head_ret_mdn",
+      "type": "head_continuous",
+      "title": "Student-t MDN 收益分布头",
+      "x": 2560,
+      "y": 4100,
+      "params": {
+        "head_name": "continuous_out",
+        "dim": 1,
+        "range_lo": -0.25,
+        "range_hi": 0.25,
+        "bound_mode": "soft_clamp",
+        "distribution": "mdn_student_t",
+        "mdn_components": 4,
+        "mdn_sigma_min": 0.002,
+        "mdn_decode": "mean",
+        "loss_weight": 1
+      }
+    },
+    {
+      "id": "head_aux_scale",
+      "type": "head_continuous",
+      "title": "未来风险尺度指标头",
+      "x": 2560,
+      "y": 4500,
+      "params": {
+        "head_name": "aux_scale",
+        "dim": 1,
+        "range_lo": 0,
+        "range_hi": 0.15,
+        "bound_mode": "sigmoid",
+        "distribution": "point",
+        "loss_weight": 2
+      }
+    },
+    {
+      "id": "selector_stage_b",
+      "type": "action_selector",
+      "title": "Stage B: 第6维持仓与合规门控",
+      "x": 3080,
+      "y": 4100,
+      "params": {
+        "policy_head": "action",
+        "temperature": 0,
+        "use_legal_mask": true,
+        "market_rule": "generic_gate",
+        "fee_bps": 3.5,
+        "min_rebalance_delta": 0.08,
+        "abstain_to_flat": true
+      }
+    },
+    {
+      "id": "sink_exec",
+      "type": "action_sink",
+      "title": "合规策略执行出口",
+      "x": 3580,
+      "y": 4100,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "合规策略执行器 (Stage B)"
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "5域正交15年 Macro-MoE 数据集",
+      "x": 2560,
+      "y": 4960,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "训练与 ONNX 导出器",
+      "x": 3080,
+      "y": 4860,
+      "params": {
+        "epochs": 24,
+        "batch_size": 512,
+        "lr": 0.00016,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 6,
+        "seed": 42,
+        "out_dir": "artifacts/v3_macro_moe_5plus1_75m.graph"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_mac_exp",
+      "source": "s_context_ext",
+      "source_port": "block",
+      "target": "exp_context_ext",
+      "target_port": "block"
+    },
+    {
+      "id": "e_gen_chart",
+      "source": "s_sensor_grid",
+      "source_port": "block",
+      "target": "gen_cnn",
+      "target_port": "image_grid"
+    },
+    {
+      "id": "e_gen_pm",
+      "source": "s_stream_kinem",
+      "source_port": "block",
+      "target": "gen_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_gen_cg",
+      "source": "s_stream_geo",
+      "source_port": "block",
+      "target": "gen_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_gen_ve",
+      "source": "s_stream_energy",
+      "source_port": "block",
+      "target": "gen_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_gen_of",
+      "source": "s_stream_flow",
+      "source_port": "block",
+      "target": "gen_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_gen_vr",
+      "source": "s_volatility",
+      "source_port": "block",
+      "target": "gen_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_gen_ca",
+      "source": "s_domain_ctx",
+      "source_port": "block",
+      "target": "gen_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_gen_cnn_c",
+      "source": "gen_cnn",
+      "source_port": "token",
+      "target": "gen_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_gen_pc_c",
+      "source": "gen_kinem_geo",
+      "source_port": "token",
+      "target": "gen_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_gen_vo_c",
+      "source": "gen_vol_orderflow",
+      "source_port": "token",
+      "target": "gen_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_gen_vc_c",
+      "source": "gen_vol_cross",
+      "source_port": "token",
+      "target": "gen_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_gen_mac_c",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "gen_conv",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_gen_c_lp",
+      "source": "gen_conv",
+      "source_port": "trunk",
+      "target": "gen_looped",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_gen_mac_lp",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "gen_looped",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d0_broad_chart",
+      "source": "s_sensor_grid",
+      "source_port": "block",
+      "target": "d0_broad_cnn",
+      "target_port": "image_grid"
+    },
+    {
+      "id": "e_d0_broad_pm",
+      "source": "s_stream_kinem",
+      "source_port": "block",
+      "target": "d0_broad_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d0_broad_cg",
+      "source": "s_stream_geo",
+      "source_port": "block",
+      "target": "d0_broad_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d0_broad_ve",
+      "source": "s_stream_energy",
+      "source_port": "block",
+      "target": "d0_broad_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d0_broad_of",
+      "source": "s_stream_flow",
+      "source_port": "block",
+      "target": "d0_broad_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d0_broad_vr",
+      "source": "s_volatility",
+      "source_port": "block",
+      "target": "d0_broad_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d0_broad_ca",
+      "source": "s_domain_ctx",
+      "source_port": "block",
+      "target": "d0_broad_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d0_broad_cnn_c",
+      "source": "d0_broad_cnn",
+      "source_port": "token",
+      "target": "d0_broad_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d0_broad_pc_c",
+      "source": "d0_broad_kinem_geo",
+      "source_port": "token",
+      "target": "d0_broad_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d0_broad_vo_c",
+      "source": "d0_broad_vol_orderflow",
+      "source_port": "token",
+      "target": "d0_broad_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d0_broad_vc_c",
+      "source": "d0_broad_vol_cross",
+      "source_port": "token",
+      "target": "d0_broad_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d0_broad_mac_c",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d0_broad_conv",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d0_broad_c_lp",
+      "source": "d0_broad_conv",
+      "source_port": "trunk",
+      "target": "d0_broad_looped",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_d0_broad_mac_lp",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d0_broad_looped",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d1_sector_chart",
+      "source": "s_sensor_grid",
+      "source_port": "block",
+      "target": "d1_sector_cnn",
+      "target_port": "image_grid"
+    },
+    {
+      "id": "e_d1_sector_pm",
+      "source": "s_stream_kinem",
+      "source_port": "block",
+      "target": "d1_sector_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d1_sector_cg",
+      "source": "s_stream_geo",
+      "source_port": "block",
+      "target": "d1_sector_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d1_sector_ve",
+      "source": "s_stream_energy",
+      "source_port": "block",
+      "target": "d1_sector_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d1_sector_of",
+      "source": "s_stream_flow",
+      "source_port": "block",
+      "target": "d1_sector_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d1_sector_vr",
+      "source": "s_volatility",
+      "source_port": "block",
+      "target": "d1_sector_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d1_sector_ca",
+      "source": "s_domain_ctx",
+      "source_port": "block",
+      "target": "d1_sector_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d1_sector_cnn_c",
+      "source": "d1_sector_cnn",
+      "source_port": "token",
+      "target": "d1_sector_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d1_sector_pc_c",
+      "source": "d1_sector_kinem_geo",
+      "source_port": "token",
+      "target": "d1_sector_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d1_sector_vo_c",
+      "source": "d1_sector_vol_orderflow",
+      "source_port": "token",
+      "target": "d1_sector_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d1_sector_vc_c",
+      "source": "d1_sector_vol_cross",
+      "source_port": "token",
+      "target": "d1_sector_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d1_sector_mac_c",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d1_sector_conv",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d1_sector_c_lp",
+      "source": "d1_sector_conv",
+      "source_port": "trunk",
+      "target": "d1_sector_looped",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_d1_sector_mac_lp",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d1_sector_looped",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d2_rates_chart",
+      "source": "s_sensor_grid",
+      "source_port": "block",
+      "target": "d2_rates_cnn",
+      "target_port": "image_grid"
+    },
+    {
+      "id": "e_d2_rates_pm",
+      "source": "s_stream_kinem",
+      "source_port": "block",
+      "target": "d2_rates_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d2_rates_cg",
+      "source": "s_stream_geo",
+      "source_port": "block",
+      "target": "d2_rates_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d2_rates_ve",
+      "source": "s_stream_energy",
+      "source_port": "block",
+      "target": "d2_rates_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d2_rates_of",
+      "source": "s_stream_flow",
+      "source_port": "block",
+      "target": "d2_rates_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d2_rates_vr",
+      "source": "s_volatility",
+      "source_port": "block",
+      "target": "d2_rates_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d2_rates_ca",
+      "source": "s_domain_ctx",
+      "source_port": "block",
+      "target": "d2_rates_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d2_rates_cnn_c",
+      "source": "d2_rates_cnn",
+      "source_port": "token",
+      "target": "d2_rates_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d2_rates_pc_c",
+      "source": "d2_rates_kinem_geo",
+      "source_port": "token",
+      "target": "d2_rates_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d2_rates_vo_c",
+      "source": "d2_rates_vol_orderflow",
+      "source_port": "token",
+      "target": "d2_rates_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d2_rates_vc_c",
+      "source": "d2_rates_vol_cross",
+      "source_port": "token",
+      "target": "d2_rates_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d2_rates_mac_c",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d2_rates_conv",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d2_rates_c_lp",
+      "source": "d2_rates_conv",
+      "source_port": "trunk",
+      "target": "d2_rates_looped",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_d2_rates_mac_lp",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d2_rates_looped",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d3_cmdty_chart",
+      "source": "s_sensor_grid",
+      "source_port": "block",
+      "target": "d3_cmdty_cnn",
+      "target_port": "image_grid"
+    },
+    {
+      "id": "e_d3_cmdty_pm",
+      "source": "s_stream_kinem",
+      "source_port": "block",
+      "target": "d3_cmdty_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d3_cmdty_cg",
+      "source": "s_stream_geo",
+      "source_port": "block",
+      "target": "d3_cmdty_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d3_cmdty_ve",
+      "source": "s_stream_energy",
+      "source_port": "block",
+      "target": "d3_cmdty_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d3_cmdty_of",
+      "source": "s_stream_flow",
+      "source_port": "block",
+      "target": "d3_cmdty_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d3_cmdty_vr",
+      "source": "s_volatility",
+      "source_port": "block",
+      "target": "d3_cmdty_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d3_cmdty_ca",
+      "source": "s_domain_ctx",
+      "source_port": "block",
+      "target": "d3_cmdty_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d3_cmdty_cnn_c",
+      "source": "d3_cmdty_cnn",
+      "source_port": "token",
+      "target": "d3_cmdty_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d3_cmdty_pc_c",
+      "source": "d3_cmdty_kinem_geo",
+      "source_port": "token",
+      "target": "d3_cmdty_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d3_cmdty_vo_c",
+      "source": "d3_cmdty_vol_orderflow",
+      "source_port": "token",
+      "target": "d3_cmdty_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d3_cmdty_vc_c",
+      "source": "d3_cmdty_vol_cross",
+      "source_port": "token",
+      "target": "d3_cmdty_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d3_cmdty_mac_c",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d3_cmdty_conv",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d3_cmdty_c_lp",
+      "source": "d3_cmdty_conv",
+      "source_port": "trunk",
+      "target": "d3_cmdty_looped",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_d3_cmdty_mac_lp",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d3_cmdty_looped",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d4_global_chart",
+      "source": "s_sensor_grid",
+      "source_port": "block",
+      "target": "d4_global_cnn",
+      "target_port": "image_grid"
+    },
+    {
+      "id": "e_d4_global_pm",
+      "source": "s_stream_kinem",
+      "source_port": "block",
+      "target": "d4_global_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d4_global_cg",
+      "source": "s_stream_geo",
+      "source_port": "block",
+      "target": "d4_global_kinem_geo",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d4_global_ve",
+      "source": "s_stream_energy",
+      "source_port": "block",
+      "target": "d4_global_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d4_global_of",
+      "source": "s_stream_flow",
+      "source_port": "block",
+      "target": "d4_global_vol_orderflow",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d4_global_vr",
+      "source": "s_volatility",
+      "source_port": "block",
+      "target": "d4_global_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d4_global_ca",
+      "source": "s_domain_ctx",
+      "source_port": "block",
+      "target": "d4_global_vol_cross",
+      "target_port": "block"
+    },
+    {
+      "id": "e_d4_global_cnn_c",
+      "source": "d4_global_cnn",
+      "source_port": "token",
+      "target": "d4_global_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d4_global_pc_c",
+      "source": "d4_global_kinem_geo",
+      "source_port": "token",
+      "target": "d4_global_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d4_global_vo_c",
+      "source": "d4_global_vol_orderflow",
+      "source_port": "token",
+      "target": "d4_global_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d4_global_vc_c",
+      "source": "d4_global_vol_cross",
+      "source_port": "token",
+      "target": "d4_global_conv",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d4_global_mac_c",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d4_global_conv",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_d4_global_c_lp",
+      "source": "d4_global_conv",
+      "source_port": "trunk",
+      "target": "d4_global_looped",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_d4_global_mac_lp",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "d4_global_looped",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_gen_router",
+      "source": "gen_looped",
+      "source_port": "token",
+      "target": "router_macro_moe",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d0_broad_router",
+      "source": "d0_broad_looped",
+      "source_port": "token",
+      "target": "router_macro_moe",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d1_sector_router",
+      "source": "d1_sector_looped",
+      "source_port": "token",
+      "target": "router_macro_moe",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d2_rates_router",
+      "source": "d2_rates_looped",
+      "source_port": "token",
+      "target": "router_macro_moe",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d3_cmdty_router",
+      "source": "d3_cmdty_looped",
+      "source_port": "token",
+      "target": "router_macro_moe",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_d4_global_router",
+      "source": "d4_global_looped",
+      "source_port": "token",
+      "target": "router_macro_moe",
+      "target_port": "tokens"
+    },
+    {
+      "id": "e_mac_router",
+      "source": "exp_context_ext",
+      "source_port": "token",
+      "target": "router_macro_moe",
+      "target_port": "cond_token"
+    },
+    {
+      "id": "e_dom_router",
+      "source": "s_domain_5d",
+      "source_port": "block",
+      "target": "router_macro_moe",
+      "target_port": "domain_cond"
+    },
+    {
+      "id": "e_router_action",
+      "source": "router_macro_moe",
+      "source_port": "trunk",
+      "target": "head_action_evid",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_router_ret",
+      "source": "router_macro_moe",
+      "source_port": "trunk",
+      "target": "head_ret_mdn",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_router_vol",
+      "source": "router_macro_moe",
+      "source_port": "trunk",
+      "target": "head_aux_scale",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_action_sel",
+      "source": "head_action_evid",
+      "source_port": "head",
+      "target": "selector_stage_b",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ret_sel",
+      "source": "head_ret_mdn",
+      "source_port": "head",
+      "target": "selector_stage_b",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_vol_sel",
+      "source": "head_aux_scale",
+      "source_port": "head",
+      "target": "selector_stage_b",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ego_sel",
+      "source": "s_ego_pos",
+      "source_port": "block",
+      "target": "selector_stage_b",
+      "target_port": "ego_state"
+    },
+    {
+      "id": "e_mac_sel",
+      "source": "s_context_ext",
+      "source_port": "block",
+      "target": "selector_stage_b",
+      "target_port": "slow_macro"
+    },
+    {
+      "id": "e_sel_sink",
+      "source": "selector_stage_b",
+      "source_port": "action",
+      "target": "sink_exec",
+      "target_port": "action"
+    },
+    {
+      "id": "e_action_tr",
+      "source": "head_action_evid",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ret_tr",
+      "source": "head_ret_mdn",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_vol_tr",
+      "source": "head_aux_scale",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_ds_tr",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    }
+  ]
+}

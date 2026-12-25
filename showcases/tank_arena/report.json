@@ -1,0 +1,1044 @@
+{
+  "showcase": "60Hz AI Tank Battle Arena (expert-shell v3 Multi-Expert Sparse MoE)",
+  "total_pipeline_seconds": 284.96,
+  "cpu_threads": 3,
+  "graph_validations": {
+    "tank_resmlp": {
+      "graph_file": "showcases\\tank_arena\\graphs\\tank_resmlp.graph.json",
+      "valid": true,
+      "errors": [],
+      "warnings": [],
+      "schema_version": 2,
+      "temporal_mode": "none",
+      "input_dim": 76,
+      "param_count": 22949,
+      "active_param_count": 22949,
+      "heads": [
+        "move",
+        "aim",
+        "fire"
+      ]
+    },
+    "tank_tcn_temporal": {
+      "graph_file": "showcases\\tank_arena\\graphs\\tank_tcn_temporal.graph.json",
+      "valid": true,
+      "errors": [],
+      "warnings": [],
+      "schema_version": 2,
+      "temporal_mode": "causal_tcn",
+      "input_dim": 76,
+      "param_count": 92005,
+      "active_param_count": 92005,
+      "heads": [
+        "move",
+        "aim",
+        "fire"
+      ]
+    },
+    "tank_v3_cnn_attn": {
+      "graph_file": "showcases\\tank_arena\\graphs\\tank_v3_cnn_attn.graph.json",
+      "valid": true,
+      "errors": [],
+      "warnings": [],
+      "schema_version": 3,
+      "temporal_mode": "none",
+      "input_dim": 332,
+      "param_count": 116330,
+      "active_param_count": 116330,
+      "heads": [
+        "move",
+        "aim",
+        "fire"
+      ]
+    },
+    "tank_v3_looped_mdn": {
+      "graph_file": "showcases\\tank_arena\\graphs\\tank_v3_looped_mdn.graph.json",
+      "valid": true,
+      "errors": [],
+      "warnings": [],
+      "schema_version": 3,
+      "temporal_mode": "none",
+      "input_dim": 332,
+      "param_count": 315839,
+      "active_param_count": 217535,
+      "heads": [
+        "move",
+        "aim",
+        "fire"
+      ]
+    }
+  },
+  "stage0_script_teachers": {
+    "deepseek_kite_script": {
+      "wins": 7,
+      "losses": 4,
+      "draws": 1,
+      "matches": 12,
+      "dmg": 37,
+      "taken": 37,
+      "dodged": 119,
+      "ricochet": 21,
+      "win_rate": 0.5833,
+      "avg_dmg": 3.083,
+      "harvested_frames": 5766
+    },
+    "claude_ricochet_script": {
+      "wins": 3,
+      "losses": 8,
+      "draws": 1,
+      "matches": 12,
+      "dmg": 35,
+      "taken": 53,
+      "dodged": 145,
+      "ricochet": 30,
+      "win_rate": 0.25,
+      "avg_dmg": 2.917,
+      "harvested_frames": 2678
+    },
+    "gpt_ambush_script": {
+      "wins": 4,
+      "losses": 8,
+      "draws": 0,
+      "matches": 12,
+      "dmg": 36,
+      "taken": 44,
+      "dodged": 191,
+      "ricochet": 17,
+      "win_rate": 0.3333,
+      "avg_dmg": 3.0,
+      "harvested_frames": 2410
+    },
+    "kimi_rusher_script": {
+      "wins": 9,
+      "losses": 3,
+      "draws": 0,
+      "matches": 12,
+      "dmg": 54,
+      "taken": 28,
+      "dodged": 161,
+      "ricochet": 24,
+      "win_rate": 0.75,
+      "avg_dmg": 4.5,
+      "harvested_frames": 17036
+    }
+  },
+  "stage1_dataset": {
+    "total_frames": 14000,
+    "train_frames": 12501,
+    "val_frames": 1499,
+    "tcn_sequences": 1500,
+    "tcn_seq_len": 16,
+    "threat_frames": 38256,
+    "dead_center_frames": 8198,
+    "harvest_seconds": 4.98
+  },
+  "scaling_law_probe": {
+    "base_topology": "tank_v3_looped_mdn.graph.json (v3 Multi-Expert + Looped Sparse MoE + HeavyTailMDN)",
+    "inflection_rung": "L",
+    "rungs": [
+      {
+        "rung": "XS",
+        "moe_config": "4E/Top-2 w=32 ×2R",
+        "param_count": 63514,
+        "active_param_count": 51226,
+        "active_ratio": 0.807,
+        "best_val_loss": 0.584356,
+        "win_rate_vs_scripts": 0.0,
+        "non_loss_vs_scripts": 0.0,
+        "avg_dmg": 0.406,
+        "dodge_rate": 0.2838,
+        "onnx_max_diff": 5.72e-06,
+        "onnx_p50_ms": 0.2877,
+        "onnx_p95_ms": 0.4297,
+        "is_inflection": false,
+        "marginal_win_per_100k_act": null,
+        "marginal_loss_drop_per_100k_act": null
+      },
+      {
+        "rung": "S",
+        "moe_config": "6E/Top-2 w=48 ×2R",
+        "param_count": 185320,
+        "active_param_count": 130024,
+        "active_ratio": 0.702,
+        "best_val_loss": 0.48463,
+        "win_rate_vs_scripts": 0.0625,
+        "non_loss_vs_scripts": 0.0625,
+        "avg_dmg": 1.0,
+        "dodge_rate": 0.393,
+        "onnx_max_diff": 5.72e-06,
+        "onnx_p50_ms": 0.4451,
+        "onnx_p95_ms": 0.607,
+        "is_inflection": false,
+        "marginal_win_per_100k_act": 0.0793,
+        "marginal_loss_drop_per_100k_act": 0.12656
+      },
+      {
+        "rung": "M",
+        "moe_config": "6E/Top-2 w=64 ×2R",
+        "param_count": 321380,
+        "active_param_count": 223076,
+        "active_ratio": 0.694,
+        "best_val_loss": 0.506956,
+        "win_rate_vs_scripts": 0.0312,
+        "non_loss_vs_scripts": 0.0312,
+        "avg_dmg": 1.312,
+        "dodge_rate": 0.4968,
+        "onnx_max_diff": 3.81e-06,
+        "onnx_p50_ms": 0.4132,
+        "onnx_p95_ms": 0.7435,
+        "is_inflection": false,
+        "marginal_win_per_100k_act": -0.0336,
+        "marginal_loss_drop_per_100k_act": -0.02399
+      },
+      {
+        "rung": "L",
+        "moe_config": "8E/Top-2 w=96 ×2R",
+        "param_count": 765534,
+        "active_param_count": 433758,
+        "active_ratio": 0.567,
+        "best_val_loss": 0.423205,
+        "win_rate_vs_scripts": 0.3125,
+        "non_loss_vs_scripts": 0.3125,
+        "avg_dmg": 2.719,
+        "dodge_rate": 0.5919,
+        "onnx_max_diff": 3.81e-06,
+        "onnx_p50_ms": 0.4158,
+        "onnx_p95_ms": 0.8427,
+        "is_inflection": true,
+        "marginal_win_per_100k_act": 0.1335,
+        "marginal_loss_drop_per_100k_act": 0.03975
+      }
+    ]
+  },
+  "onnx_audits": {
+    "tank_resmlp": {
+      "param_count": 22949,
+      "active_param_count": 22949,
+      "onnx_max_diff": 4.2e-07,
+      "parity_ok": true,
+      "p50_ms": 0.0349,
+      "p95_ms": 0.0368,
+      "best_val_loss": 0.662778,
+      "routing_weights": null,
+      "moe_telemetry": null
+    },
+    "tank_tcn_temporal": {
+      "param_count": 92005,
+      "active_param_count": 92005,
+      "onnx_max_diff": 9.5e-07,
+      "parity_ok": true,
+      "p50_ms": 0.0677,
+      "p95_ms": 0.091,
+      "best_val_loss": 0.67628,
+      "routing_weights": null,
+      "moe_telemetry": null
+    },
+    "tank_v3_cnn_attn": {
+      "param_count": 121871,
+      "active_param_count": 121871,
+      "onnx_max_diff": 1.1e-06,
+      "parity_ok": true,
+      "p50_ms": 0.222,
+      "p95_ms": 0.2908,
+      "best_val_loss": 1.737291,
+      "routing_weights": {
+        "conv_tactical": [
+          0.1397,
+          0.1967,
+          0.4687,
+          0.195
+        ]
+      },
+      "moe_telemetry": {}
+    },
+    "tank_v3_looped_mdn": {
+      "param_count": 321380,
+      "active_param_count": 223076,
+      "onnx_max_diff": 3.81e-06,
+      "parity_ok": true,
+      "p50_ms": 0.3232,
+      "p95_ms": 0.5806,
+      "best_val_loss": 0.506956,
+      "routing_weights": {
+        "conv_tactical": [
+          0.1103,
+          0.1548,
+          0.6109,
+          0.124
+        ]
+      },
+      "moe_telemetry": {
+        "moe_core": {
+          "routing_mode": "soft_topk",
+          "num_experts": 6,
+          "top_k": 2,
+          "num_domains": 1,
+          "total_params": 188295,
+          "active_params": 89991,
+          "expert_usage": [
+            0.1345,
+            0.2051,
+            0.1826,
+            0.1581,
+            0.1662,
+            0.1536
+          ]
+        }
+      }
+    },
+    "tank_v3_moe_l_s1": {
+      "param_count": 765534,
+      "active_param_count": 433758,
+      "onnx_max_diff": 3.81e-06,
+      "parity_ok": true,
+      "p50_ms": 0.4158,
+      "p95_ms": 0.8427,
+      "best_val_loss": 0.423205,
+      "routing_weights": {
+        "conv_tactical": [
+          0.1936,
+          0.1757,
+          0.474,
+          0.1567
+        ]
+      },
+      "moe_telemetry": {
+        "moe_core": {
+          "routing_mode": "soft_topk",
+          "num_experts": 8,
+          "top_k": 2,
+          "num_domains": 1,
+          "total_params": 533001,
+          "active_params": 201225,
+          "expert_usage": [
+            0.1877,
+            0.0858,
+            0.0913,
+            0.1228,
+            0.144,
+            0.1261,
+            0.1011,
+            0.1411
+          ]
+        }
+      }
+    },
+    "tank_v3_looped_mdn_rl": {
+      "param_count": 765534,
+      "active_param_count": 433758,
+      "onnx_max_diff": 5.72e-06,
+      "parity_ok": true,
+      "p50_ms": 0.342,
+      "p95_ms": 0.4224,
+      "best_val_loss": null,
+      "routing_weights": null,
+      "moe_telemetry": {
+        "moe_core": {
+          "routing_mode": "soft_topk",
+          "num_experts": 8,
+          "top_k": 2,
+          "num_domains": 1,
+          "total_params": 533001,
+          "active_params": 201225,
+          "expert_usage": [
+            0.2018,
+            0.0218,
+            0.1961,
+            0.0,
+            0.0189,
+            0.1856,
+            0.1572,
+            0.2186
+          ]
+        }
+      }
+    }
+  },
+  "stage2_rl_posttraining": {
+    "tank_v3_looped_mdn_rl": {
+      "init_rung": "L",
+      "label": "tank_v3_looped_mdn_rl",
+      "algorithm": "Head-Factored Trust-Region PPO-GRPO (Exact-Component Student-t MDN) + AlphaStar PFSP",
+      "n_iters": 14,
+      "total_rl_episodes": 336,
+      "total_rl_transitions": 360790,
+      "best_iter": 8,
+      "stage1_val_win_rate": 0.2812,
+      "stage2_rl_val_win_rate": 0.4688,
+      "val_win_delta": 0.1875,
+      "elapsed_s": 510.19,
+      "history": [
+        {
+          "iter": 0,
+          "val_win_rate": 0.2812,
+          "val_avg_dmg": 2.656,
+          "val_avg_taken": 4.031,
+          "val_avg_dodged": 7.375
+        },
+        {
+          "iter": 1,
+          "train_win_rate": 0.2917,
+          "train_mean_score": -4.575,
+          "ppo_loss": -0.56858,
+          "kl_anchor": 0.02003,
+          "approx_kl": 0.00768,
+          "ppo_steps": 30
+        },
+        {
+          "iter": 2,
+          "train_win_rate": 0.25,
+          "train_mean_score": -5.587,
+          "ppo_loss": -0.58838,
+          "kl_anchor": 0.05477,
+          "approx_kl": 0.00846,
+          "ppo_steps": 30,
+          "val_win_rate": 0.4375,
+          "val_avg_dmg": 3.344,
+          "val_avg_taken": 3.5,
+          "val_avg_dodged": 8.406
+        },
+        {
+          "iter": 3,
+          "train_win_rate": 0.1667,
+          "train_mean_score": -6.854,
+          "ppo_loss": -0.44606,
+          "kl_anchor": 0.09074,
+          "approx_kl": 0.00618,
+          "ppo_steps": 30
+        },
+        {
+          "iter": 4,
+          "train_win_rate": 0.375,
+          "train_mean_score": -2.288,
+          "ppo_loss": -0.66084,
+          "kl_anchor": 0.10608,
+          "approx_kl": 0.00361,
+          "ppo_steps": 30,
+          "val_win_rate": 0.4375,
+          "val_avg_dmg": 3.281,
+          "val_avg_taken": 3.5,
+          "val_avg_dodged": 9.906
+        },
+        {
+          "iter": 5,
+          "train_win_rate": 0.4583,
+          "train_mean_score": -0.75,
+          "ppo_loss": -0.68172,
+          "kl_anchor": 0.1224,
+          "approx_kl": 0.00402,
+          "ppo_steps": 30
+        },
+        {
+          "iter": 6,
+          "train_win_rate": 0.2083,
+          "train_mean_score": -4.604,
+          "ppo_loss": -0.37887,
+          "kl_anchor": 0.12533,
+          "approx_kl": 0.0082,
+          "ppo_steps": 30,
+          "val_win_rate": 0.3125,
+          "val_avg_dmg": 2.938,
+          "val_avg_taken": 3.312,
+          "val_avg_dodged": 9.562
+        },
+        {
+          "iter": 7,
+          "train_win_rate": 0.25,
+          "train_mean_score": -3.608,
+          "ppo_loss": -0.49355,
+          "kl_anchor": 0.12675,
+          "approx_kl": 0.00391,
+          "ppo_steps": 30
+        },
+        {
+          "iter": 8,
+          "train_win_rate": 0.3333,
+          "train_mean_score": -1.654,
+          "ppo_loss": -0.57299,
+          "kl_anchor": 0.14862,
+          "approx_kl": 0.00298,
+          "ppo_steps": 30,
+          "val_win_rate": 0.4688,
+          "val_avg_dmg": 3.312,
+          "val_avg_taken": 3.312,
+          "val_avg_dodged": 11.375
+        },
+        {
+          "iter": 9,
+          "train_win_rate": 0.5417,
+          "train_mean_score": 0.354,
+          "ppo_loss": -0.60764,
+          "kl_anchor": 0.17353,
+          "approx_kl": 0.00373,
+          "ppo_steps": 30
+        },
+        {
+          "iter": 10,
+          "train_win_rate": 0.2917,
+          "train_mean_score": -1.158,
+          "ppo_loss": -0.50353,
+          "kl_anchor": 0.18355,
+          "approx_kl": 0.00171,
+          "ppo_steps": 30,
+          "val_win_rate": 0.3125,
+          "val_avg_dmg": 3.25,
+          "val_avg_taken": 3.75,
+          "val_avg_dodged": 9.312
+        },
+        {
+          "iter": 11,
+          "train_win_rate": 0.3333,
+          "train_mean_score": -1.229,
+          "ppo_loss": -0.50691,
+          "kl_anchor": 0.16945,
+          "approx_kl": 0.00166,
+          "ppo_steps": 30
+        },
+        {
+          "iter": 12,
+          "train_win_rate": 0.3333,
+          "train_mean_score": -2.233,
+          "ppo_loss": -0.56172,
+          "kl_anchor": 0.17964,
+          "approx_kl": 0.00416,
+          "ppo_steps": 30,
+          "val_win_rate": 0.3125,
+          "val_avg_dmg": 2.656,
+          "val_avg_taken": 3.281,
+          "val_avg_dodged": 11.656
+        },
+        {
+          "iter": 13,
+          "train_win_rate": 0.3333,
+          "train_mean_score": -1.438,
+          "ppo_loss": -0.4674,
+          "kl_anchor": 0.1649,
+          "approx_kl": 0.00128,
+          "ppo_steps": 30
+        },
+        {
+          "iter": 14,
+          "train_win_rate": 0.2083,
+          "train_mean_score": -2.85,
+          "ppo_loss": -0.44337,
+          "kl_anchor": 0.17443,
+          "approx_kl": 0.0042,
+          "ppo_steps": 30,
+          "val_win_rate": 0.2812,
+          "val_avg_dmg": 2.656,
+          "val_avg_taken": 3.375,
+          "val_avg_dodged": 10.344
+        }
+      ]
+    }
+  },
+  "bimodal_dodge_microtest": {
+    "n_trials": 60,
+    "models": [
+      {
+        "name": "tank_resmlp",
+        "head_type": "MSE (SmallDense)",
+        "trials": 60,
+        "survived": 48,
+        "survival_rate": 0.8,
+        "mean_init_abs_vlat": 0.1028,
+        "mean_peak_abs_vlat": 0.8693,
+        "left_dodges": 0,
+        "right_dodges": 48
+      },
+      {
+        "name": "tank_v3_cnn_attn",
+        "head_type": "MSE (v3 MultiExp)",
+        "trials": 60,
+        "survived": 12,
+        "survival_rate": 0.2,
+        "mean_init_abs_vlat": 0.2207,
+        "mean_peak_abs_vlat": 0.9698,
+        "left_dodges": 0,
+        "right_dodges": 12
+      },
+      {
+        "name": "tank_v3_moe_l_s1",
+        "head_type": "MDN Student-t (S1)",
+        "trials": 60,
+        "survived": 60,
+        "survival_rate": 1.0,
+        "mean_init_abs_vlat": 0.9946,
+        "mean_peak_abs_vlat": 0.9978,
+        "left_dodges": 60,
+        "right_dodges": 0
+      },
+      {
+        "name": "tank_v3_looped_mdn_rl",
+        "head_type": "MDN Student-t+RL",
+        "trials": 60,
+        "survived": 60,
+        "survival_rate": 1.0,
+        "mean_init_abs_vlat": 0.9863,
+        "mean_peak_abs_vlat": 0.9997,
+        "left_dodges": 60,
+        "right_dodges": 0
+      }
+    ],
+    "mdn_survival_rate": 1.0,
+    "mse_survival_rate": 0.2,
+    "mdn_init_vlat": 0.9946,
+    "mse_init_vlat": 0.2207,
+    "mdn_bimodal_inspection": {
+      "model": "tank_v3_looped_mdn_rl",
+      "move_decoded": {
+        "values": [
+          0.034064,
+          0.986247
+        ],
+        "mean": [
+          -0.097127,
+          0.422533
+        ],
+        "mode": [
+          0.034064,
+          0.986247
+        ],
+        "total_std": [
+          0.257593,
+          0.887715
+        ],
+        "aleatoric_std": [
+          0.154978,
+          0.042362
+        ],
+        "epistemic_std": [
+          0.205757,
+          0.886703
+        ],
+        "ci90_lo": [
+          -0.520868,
+          -1.037757
+        ],
+        "ci90_hi": [
+          0.326613,
+          1.882824
+        ],
+        "names": null,
+        "distribution": "mdn_student_t"
+      },
+      "lat_pi": [
+        0.0179,
+        0.6957,
+        0.276,
+        0.0104
+      ],
+      "lat_mu": [
+        0.8545,
+        0.9862,
+        -0.995,
+        -0.4116
+      ],
+      "lat_sigma": [
+        0.1253,
+        0.0201,
+        0.0202,
+        0.2967
+      ]
+    }
+  },
+  "tournament_1v1_vs_scripts": {
+    "tank_resmlp": {
+      "name": "tank_resmlp",
+      "matches": 32,
+      "wins": 3,
+      "losses": 29,
+      "draws": 0,
+      "win_rate": 0.0938,
+      "non_loss_rate": 0.0938,
+      "kd_ratio": 0.103,
+      "avg_dmg": 1.219,
+      "avg_taken": 4.656,
+      "ricochet_hits": 18,
+      "bullets_dodged": 229,
+      "dodge_rate": 0.6058,
+      "avg_survival_s": 16.6,
+      "latency": {
+        "p50_ms": 0.0662,
+        "p95_ms": 0.152,
+        "mean_ms": 0.0811,
+        "samples": 31871
+      },
+      "vs_scripts": {
+        "deepseek_kite_script": {
+          "wins": 3,
+          "losses": 5,
+          "draws": 0,
+          "win_rate": 0.375
+        },
+        "claude_ricochet_script": {
+          "wins": 0,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.0
+        },
+        "gpt_ambush_script": {
+          "wins": 0,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.0
+        },
+        "kimi_rusher_script": {
+          "wins": 0,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.0
+        }
+      },
+      "stage": "Stage 1 (Small Dense)",
+      "param_count": 22949,
+      "active_param_count": 22949,
+      "onnx_p50_ms": 0.0349,
+      "onnx_p95_ms": 0.0368,
+      "onnx_max_diff": 4.2e-07
+    },
+    "tank_tcn_temporal": {
+      "name": "tank_tcn_temporal",
+      "matches": 32,
+      "wins": 1,
+      "losses": 31,
+      "draws": 0,
+      "win_rate": 0.0312,
+      "non_loss_rate": 0.0312,
+      "kd_ratio": 0.032,
+      "avg_dmg": 0.781,
+      "avg_taken": 4.938,
+      "ricochet_hits": 9,
+      "bullets_dodged": 109,
+      "dodge_rate": 0.4082,
+      "avg_survival_s": 13.09,
+      "latency": {
+        "p50_ms": 0.0982,
+        "p95_ms": 0.2151,
+        "mean_ms": 0.1196,
+        "samples": 25128
+      },
+      "vs_scripts": {
+        "deepseek_kite_script": {
+          "wins": 1,
+          "losses": 7,
+          "draws": 0,
+          "win_rate": 0.125
+        },
+        "claude_ricochet_script": {
+          "wins": 0,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.0
+        },
+        "gpt_ambush_script": {
+          "wins": 0,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.0
+        },
+        "kimi_rusher_script": {
+          "wins": 0,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.0
+        }
+      },
+      "stage": "Stage 1 (CausalTCN)",
+      "param_count": 92005,
+      "active_param_count": 92005,
+      "onnx_p50_ms": 0.0677,
+      "onnx_p95_ms": 0.091,
+      "onnx_max_diff": 9.5e-07
+    },
+    "tank_v3_cnn_attn": {
+      "name": "tank_v3_cnn_attn",
+      "matches": 32,
+      "wins": 12,
+      "losses": 20,
+      "draws": 0,
+      "win_rate": 0.375,
+      "non_loss_rate": 0.375,
+      "kd_ratio": 0.6,
+      "avg_dmg": 3.438,
+      "avg_taken": 3.844,
+      "ricochet_hits": 25,
+      "bullets_dodged": 506,
+      "dodge_rate": 0.8045,
+      "avg_survival_s": 27.26,
+      "latency": {
+        "p50_ms": 0.3377,
+        "p95_ms": 0.6025,
+        "mean_ms": 0.3749,
+        "samples": 52348
+      },
+      "vs_scripts": {
+        "deepseek_kite_script": {
+          "wins": 7,
+          "losses": 1,
+          "draws": 0,
+          "win_rate": 0.875
+        },
+        "claude_ricochet_script": {
+          "wins": 1,
+          "losses": 7,
+          "draws": 0,
+          "win_rate": 0.125
+        },
+        "gpt_ambush_script": {
+          "wins": 2,
+          "losses": 6,
+          "draws": 0,
+          "win_rate": 0.25
+        },
+        "kimi_rusher_script": {
+          "wins": 2,
+          "losses": 6,
+          "draws": 0,
+          "win_rate": 0.25
+        }
+      },
+      "stage": "Stage 1 (v3 MultiExp MSE)",
+      "param_count": 121871,
+      "active_param_count": 121871,
+      "onnx_p50_ms": 0.222,
+      "onnx_p95_ms": 0.2908,
+      "onnx_max_diff": 1.1e-06
+    },
+    "tank_v3_looped_mdn": {
+      "name": "tank_v3_looped_mdn",
+      "matches": 32,
+      "wins": 6,
+      "losses": 26,
+      "draws": 0,
+      "win_rate": 0.1875,
+      "non_loss_rate": 0.1875,
+      "kd_ratio": 0.231,
+      "avg_dmg": 2.312,
+      "avg_taken": 4.406,
+      "ricochet_hits": 30,
+      "bullets_dodged": 186,
+      "dodge_rate": 0.5688,
+      "avg_survival_s": 14.01,
+      "latency": {
+        "p50_ms": 0.4699,
+        "p95_ms": 0.8867,
+        "mean_ms": 0.5263,
+        "samples": 26909
+      },
+      "vs_scripts": {
+        "deepseek_kite_script": {
+          "wins": 5,
+          "losses": 3,
+          "draws": 0,
+          "win_rate": 0.625
+        },
+        "claude_ricochet_script": {
+          "wins": 0,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.0
+        },
+        "gpt_ambush_script": {
+          "wins": 0,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.0
+        },
+        "kimi_rusher_script": {
+          "wins": 1,
+          "losses": 7,
+          "draws": 0,
+          "win_rate": 0.125
+        }
+      },
+      "stage": "Stage 1 (v3 MoE-M MDN)",
+      "param_count": 321380,
+      "active_param_count": 223076,
+      "onnx_p50_ms": 0.3232,
+      "onnx_p95_ms": 0.5806,
+      "onnx_max_diff": 3.81e-06
+    },
+    "tank_v3_moe_l_s1": {
+      "name": "tank_v3_moe_l_s1",
+      "matches": 32,
+      "wins": 11,
+      "losses": 21,
+      "draws": 0,
+      "win_rate": 0.3438,
+      "non_loss_rate": 0.3438,
+      "kd_ratio": 0.524,
+      "avg_dmg": 2.562,
+      "avg_taken": 4.031,
+      "ricochet_hits": 23,
+      "bullets_dodged": 244,
+      "dodge_rate": 0.6542,
+      "avg_survival_s": 15.07,
+      "latency": {
+        "p50_ms": 0.4874,
+        "p95_ms": 0.8124,
+        "mean_ms": 0.5304,
+        "samples": 28942
+      },
+      "vs_scripts": {
+        "deepseek_kite_script": {
+          "wins": 7,
+          "losses": 1,
+          "draws": 0,
+          "win_rate": 0.875
+        },
+        "claude_ricochet_script": {
+          "wins": 3,
+          "losses": 5,
+          "draws": 0,
+          "win_rate": 0.375
+        },
+        "gpt_ambush_script": {
+          "wins": 0,
+          "losses": 8,
+          "draws": 0,
+          "win_rate": 0.0
+        },
+        "kimi_rusher_script": {
+          "wins": 1,
+          "losses": 7,
+          "draws": 0,
+          "win_rate": 0.125
+        }
+      },
+      "stage": "Stage 1 (v3 MoE-L MDN)",
+      "param_count": 765534,
+      "active_param_count": 433758,
+      "onnx_p50_ms": 0.4158,
+      "onnx_p95_ms": 0.8427,
+      "onnx_max_diff": 3.81e-06
+    },
+    "tank_v3_looped_mdn_rl": {
+      "name": "tank_v3_looped_mdn_rl",
+      "matches": 32,
+      "wins": 19,
+      "losses": 13,
+      "draws": 0,
+      "win_rate": 0.5938,
+      "non_loss_rate": 0.5938,
+      "kd_ratio": 1.462,
+      "avg_dmg": 3.594,
+      "avg_taken": 3.031,
+      "ricochet_hits": 19,
+      "bullets_dodged": 297,
+      "dodge_rate": 0.7538,
+      "avg_survival_s": 17.12,
+      "latency": {
+        "p50_ms": 0.5105,
+        "p95_ms": 0.8695,
+        "mean_ms": 0.5539,
+        "samples": 32866
+      },
+      "vs_scripts": {
+        "deepseek_kite_script": {
+          "wins": 8,
+          "losses": 0,
+          "draws": 0,
+          "win_rate": 1.0
+        },
+        "claude_ricochet_script": {
+          "wins": 3,
+          "losses": 5,
+          "draws": 0,
+          "win_rate": 0.375
+        },
+        "gpt_ambush_script": {
+          "wins": 3,
+          "losses": 5,
+          "draws": 0,
+          "win_rate": 0.375
+        },
+        "kimi_rusher_script": {
+          "wins": 5,
+          "losses": 3,
+          "draws": 0,
+          "win_rate": 0.625
+        }
+      },
+      "stage": "Stage 2 RL (v3 MoE-L MDN)",
+      "param_count": 765534,
+      "active_param_count": 433758,
+      "onnx_p50_ms": 0.342,
+      "onnx_p95_ms": 0.4224,
+      "onnx_max_diff": 5.72e-06
+    }
+  },
+  "tournament_battle_royale_20": {
+    "matches": 20,
+    "neural_wins": 2,
+    "script_wins": 18,
+    "draws": 0,
+    "neural_win_rate": 0.1,
+    "script_win_rate": 0.9,
+    "by_bot": {
+      "tank_v3_looped_mdn_rl": {
+        "kind": "neural",
+        "matches": 20,
+        "wins": 0,
+        "kills": 5,
+        "dmg": 50,
+        "dodged": 109
+      },
+      "tank_v3_cnn_attn": {
+        "kind": "neural",
+        "matches": 12,
+        "wins": 2,
+        "kills": 5,
+        "dmg": 33,
+        "dodged": 140
+      },
+      "deepseek_kite_script": {
+        "kind": "script",
+        "matches": 11,
+        "wins": 5,
+        "kills": 13,
+        "dmg": 50,
+        "dodged": 123
+      },
+      "claude_ricochet_script": {
+        "kind": "script",
+        "matches": 10,
+        "wins": 3,
+        "kills": 5,
+        "dmg": 48,
+        "dodged": 156
+      },
+      "gpt_ambush_script": {
+        "kind": "script",
+        "matches": 10,
+        "wins": 5,
+        "kills": 11,
+        "dmg": 63,
+        "dodged": 208
+      },
+      "kimi_rusher_script": {
+        "kind": "script",
+        "matches": 9,
+        "wins": 5,
+        "kills": 15,
+        "dmg": 70,
+        "dodged": 221
+      },
+      "tank_v3_moe_l_s1": {
+        "kind": "neural",
+        "matches": 8,
+        "wins": 0,
+        "kills": 2,
+        "dmg": 19,
+        "dodged": 19
+      }
+    }
+  },
+  "champion": {
+    "name": "tank_v3_looped_mdn_rl",
+    "stage": "Stage 2 RL (v3 MoE-L MDN)",
+    "win_rate_vs_scripts": 0.5938,
+    "onnx_p50_ms": 0.342
+  },
+  "replay_html": "C:\\Work Place\\Models\\expert-shell\\showcases\\tank_arena\\replay.html"
+}

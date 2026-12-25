@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "name": "sig_resmlp",
+  "description": "Flat-feature ResMLP baseline consuming all 3 concatenated signal blocks (spec_2d + seq_1d + acoustic_stats = 696D) with baked Z-score preprocessing.",
+  "nodes": [
+    {
+      "id": "s_spec_2d",
+      "type": "state_block",
+      "title": "2D Mel Spectrogram + Delta (2x16x16)",
+      "x": 60.0,
+      "y": 60.0,
+      "params": {
+        "block_name": "spec_2d",
+        "dim": 512,
+        "description": "Flattened 2x16x16 log-Mel STFT spectrogram + delta-time derivative"
+      }
+    },
+    {
+      "id": "s_seq_1d",
+      "type": "state_block",
+      "title": "1D Temporal Frame Sequence (16x10)",
+      "x": 60.0,
+      "y": 260.0,
+      "params": {
+        "block_name": "seq_1d",
+        "dim": 160,
+        "description": "16 temporal steps x 10 frame acoustic features (energy, delta, 6 bands, ZCR, centroid)"
+      }
+    },
+    {
+      "id": "s_acoustic_stats",
+      "type": "state_block",
+      "title": "Global Acoustic Statistics (24D)",
+      "x": 60.0,
+      "y": 460.0,
+      "params": {
+        "block_name": "acoustic_stats",
+        "dim": 24,
+        "description": "Duration, RMS, crest, clipping, ZCR, centroid, bandwidth, rolloff, flatness, flux, F0 pitch, moments"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "Feature Block Packer (696D)",
+      "x": 380.0,
+      "y": 260.0,
+      "params": {
+        "order_override": "spec_2d,seq_1d,acoustic_stats"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Z-Score Preprocessing",
+      "x": 680.0,
+      "y": 260.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 12.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "ResMLP Flat Backbone (~150K)",
+      "x": 980.0,
+      "y": 260.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 150000,
+        "num_layers": 3,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.25,
+        "l2": 0.005
+      }
+    },
+    {
+      "id": "head_digit",
+      "type": "head_categorical",
+      "title": "Spoken Digit Categorical Head (10-class)",
+      "x": 1300.0,
+      "y": 260.0,
+      "params": {
+        "head_name": "digit",
+        "dim": 10,
+        "class_names": "0,1,2,3,4,5,6,7,8,9",
+        "loss": "ce",
+        "uncertainty_mode": "softmax",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "FSDD Flat Signal Dataset",
+      "x": 1300.0,
+      "y": 480.0,
+      "params": {
+        "data_path": "artifacts/showcases/signal_classification/signal_features_v1.npz",
+        "use_synthetic": false,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Class Argmax Selector",
+      "x": 1620.0,
+      "y": 180.0,
+      "params": {
+        "policy_head": "digit",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "Trainer & ONNX Exporter",
+      "x": 1620.0,
+      "y": 420.0,
+      "params": {
+        "epochs": 80,
+        "batch_size": 64,
+        "lr": 0.002,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 18,
+        "seed": 42,
+        "out_dir": "artifacts/showcases/signal_classification/models/sig_resmlp"
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "Signal Classification Sink",
+      "x": 1940.0,
+      "y": 180.0,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "Signal Classifier"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_spec_packer",
+      "source": "s_spec_2d",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_seq_packer",
+      "source": "s_seq_1d",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_stats_packer",
+      "source": "s_acoustic_stats",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_packer_prep",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_prep_backbone",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_backbone_head",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_digit",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_head_selector",
+      "source": "head_digit",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_head_trainer",
+      "source": "head_digit",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_dataset_trainer",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_selector_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    }
+  ]
+}

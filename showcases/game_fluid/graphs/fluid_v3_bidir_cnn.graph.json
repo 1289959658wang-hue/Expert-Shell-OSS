@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "name": "fluid_v3_bidir_cnn",
+  "description": "v3 Multi-Expert BidirMultiScaleCNN (20x20 <-> 10x10) + Spatial Field Anchor + Regime/Forcing + Vorticity/Grad Leaves fused via Cross-Expert Attention Convergence (dense fusion, no Sparse MoE / no Looping).",
+  "nodes": [
+    {
+      "id": "s_fluid_grid",
+      "type": "state_block",
+      "title": "2D Fluid Grid (9x20x20)",
+      "x": 40,
+      "y": 40,
+      "params": {
+        "block_name": "fluid_grid",
+        "dim": 3600,
+        "description": "9x20x20 dual-regime raster: ch0 (density/height), ch1 (vx/u), ch2 (vy/v), obstacle, src0, src1, src2, coord_x, coord_y"
+      }
+    },
+    {
+      "id": "s_regime_ctx",
+      "type": "state_block",
+      "title": "Regime & Forcing Context (16D)",
+      "x": 40,
+      "y": 380,
+      "params": {
+        "block_name": "regime_ctx",
+        "dim": 16,
+        "description": "[is_smoke, is_water] domain one-hot + 14 global physics, emitter kinematics, and obstacle cues"
+      }
+    },
+    {
+      "id": "s_spatial_stats",
+      "type": "state_block",
+      "title": "2x2 Quadrant Vorticity/Grad Stats (24D)",
+      "x": 40,
+      "y": 600,
+      "params": {
+        "block_name": "spatial_stats",
+        "dim": 24,
+        "description": "Coarse 2x2 quadrant mean, std, gradient magnitude, curl, divergence, and kinetic energy"
+      }
+    },
+    {
+      "id": "exp_bidir_cnn",
+      "type": "bidir_cnn",
+      "title": "Leaf 1: Bidir Multi-Scale 2D Fluid CNN",
+      "x": 420,
+      "y": 40,
+      "params": {
+        "expert_name": "fluid_cnn",
+        "in_channels": 9,
+        "grid_h": 20,
+        "grid_w": 20,
+        "num_stages": 2,
+        "base_channels": 8,
+        "bidirectional": true,
+        "spatial_attention": true,
+        "token_dim": 96,
+        "target_params": 0,
+        "dropout": 0.0
+      }
+    },
+    {
+      "id": "exp_field_anchor",
+      "type": "backbone",
+      "title": "Leaf 2: Spatial Field Coordinate Anchor",
+      "x": 420,
+      "y": 220,
+      "params": {
+        "arch": "linear",
+        "target_params": 0,
+        "num_layers": 1,
+        "hidden_dim": 96,
+        "token_dim": 96,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.0,
+        "l2": 0.0008,
+        "aux_head": "none",
+        "loop_steps": 1
+      }
+    },
+    {
+      "id": "exp_forcing_regime",
+      "type": "backbone",
+      "title": "Leaf 3: Regime & Emitter Forcing Expert",
+      "x": 420,
+      "y": 400,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 48,
+        "token_dim": 48,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.0,
+        "l2": 0.0001,
+        "aux_head": "none",
+        "loop_steps": 1
+      }
+    },
+    {
+      "id": "exp_vorticity_grad",
+      "type": "backbone",
+      "title": "Leaf 4: Vorticity & Wave-Grad Summary Expert",
+      "x": 420,
+      "y": 580,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 0,
+        "num_layers": 2,
+        "hidden_dim": 48,
+        "token_dim": 48,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.0,
+        "l2": 0.0001,
+        "aux_head": "none",
+        "loop_steps": 1
+      }
+    },
+    {
+      "id": "conv_fluid_fusion",
+      "type": "attention_converge",
+      "title": "Cross-Expert Attention Convergence (4->1)",
+      "x": 860,
+      "y": 300,
+      "params": {
+        "stage_name": "fluid_fusion",
+        "num_layers": 1,
+        "num_heads": 4,
+        "token_dim": 96,
+        "out_dim": 112,
+        "ffn_mult": 2.0,
+        "routing_mode": "cls_token",
+        "modality_dropout": 0.0,
+        "dropout": 0.0,
+        "loop_steps": 1,
+        "adaptive_halting": false,
+        "input_injection": true
+      }
+    },
+    {
+      "id": "head_delta",
+      "type": "head_regression",
+      "title": "Residual State Delta (3x20x20)",
+      "x": 1280,
+      "y": 300,
+      "params": {
+        "head_name": "delta_field",
+        "dim": 1200,
+        "loss": "huber",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "Dual-Regime Smoke + Water VFX Dataset",
+      "x": 1280,
+      "y": 540,
+      "params": {
+        "data_path": "artifacts/showcases/game_fluid/fluid_dual_vfx_20x20.npz",
+        "use_synthetic": false,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "Trainer & ONNX Exporter",
+      "x": 1620,
+      "y": 480,
+      "params": {
+        "epochs": 36,
+        "batch_size": 128,
+        "lr": 0.0025,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 10,
+        "seed": 42,
+        "out_dir": "artifacts/showcases/game_fluid/fluid_v3_bidir_cnn"
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "Surrogate Step Output",
+      "x": 1620,
+      "y": 220,
+      "params": {
+        "policy_head": "delta_field",
+        "temperature": 0.0,
+        "use_legal_mask": false
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "Game VFX Fluid Buffer",
+      "x": 1940,
+      "y": 220,
+      "params": {
+        "sink_kind": "callback",
+        "target_label": "Game VFX Dual Fluid Step"
+      }
+    }
+  ],
+  "edges": [
+    { "id": "e_grid_cnn", "source": "s_fluid_grid", "source_port": "block", "target": "exp_bidir_cnn", "target_port": "image_grid" },
+    { "id": "e_grid_anc", "source": "s_fluid_grid", "source_port": "block", "target": "exp_field_anchor", "target_port": "block" },
+    { "id": "e_reg_exp", "source": "s_regime_ctx", "source_port": "block", "target": "exp_forcing_regime", "target_port": "block" },
+    { "id": "e_stat_exp", "source": "s_spatial_stats", "source_port": "block", "target": "exp_vorticity_grad", "target_port": "block" },
+    { "id": "e_cnn_cv", "source": "exp_bidir_cnn", "source_port": "token", "target": "conv_fluid_fusion", "target_port": "tokens" },
+    { "id": "e_anc_cv", "source": "exp_field_anchor", "source_port": "token", "target": "conv_fluid_fusion", "target_port": "tokens" },
+    { "id": "e_reg_cv", "source": "exp_forcing_regime", "source_port": "token", "target": "conv_fluid_fusion", "target_port": "tokens" },
+    { "id": "e_stat_cv", "source": "exp_vorticity_grad", "source_port": "token", "target": "conv_fluid_fusion", "target_port": "tokens" },
+    { "id": "e_cv_hd", "source": "conv_fluid_fusion", "source_port": "trunk", "target": "head_delta", "target_port": "trunk" },
+    { "id": "e_hd_tr", "source": "head_delta", "source_port": "head", "target": "trainer_1", "target_port": "heads" },
+    { "id": "e_ds_tr", "source": "dataset_1", "source_port": "dataset", "target": "trainer_1", "target_port": "dataset" },
+    { "id": "e_hd_sl", "source": "head_delta", "source_port": "head", "target": "selector_1", "target_port": "heads" },
+    { "id": "e_sl_sk", "source": "selector_1", "source_port": "action", "target": "sink_1", "target_port": "action" }
+  ]
+}

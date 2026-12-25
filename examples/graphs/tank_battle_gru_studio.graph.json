@@ -1,0 +1,308 @@
+{
+  "schema_version": 1,
+  "name": "tank_battle_gru_studio",
+  "description": "有状态 GRU 2D 坦克大战多头决策（移动 + 开火 + 价值），支持 ONNX 隐状态持续传递。",
+  "nodes": [
+    {
+      "id": "visual_1",
+      "type": "visual_model",
+      "title": "视觉感知编码",
+      "x": 60.0,
+      "y": 60.0,
+      "params": {
+        "visual_emb_dim": 32,
+        "spatial_grid_dim": 0,
+        "include_salience": false,
+        "include_roi_box": false,
+        "model_path": ""
+      }
+    },
+    {
+      "id": "ego_1",
+      "type": "state_block",
+      "title": "我方坦克遥测",
+      "x": 60.0,
+      "y": 280.0,
+      "params": {
+        "block_name": "ego_state",
+        "dim": 8,
+        "description": "我方坦克遥测状态"
+      }
+    },
+    {
+      "id": "enemies_1",
+      "type": "state_block",
+      "title": "敌方与弹道观测",
+      "x": 60.0,
+      "y": 480.0,
+      "params": {
+        "block_name": "enemies",
+        "dim": 16,
+        "description": "敌方单位与子弹相对观测"
+      }
+    },
+    {
+      "id": "packer_1",
+      "type": "block_packer",
+      "title": "特征块拼装 (56维)",
+      "x": 380.0,
+      "y": 260.0,
+      "params": {
+        "order_override": "visual_emb,ego_state,enemies"
+      }
+    },
+    {
+      "id": "preprocess_1",
+      "type": "preprocess",
+      "title": "Z-Score 预处理",
+      "x": 680.0,
+      "y": 260.0,
+      "params": {
+        "kind": "zscore",
+        "clip": 8.0,
+        "mask_indices": ""
+      }
+    },
+    {
+      "id": "temporal_1",
+      "type": "temporal",
+      "title": "有状态 GRU 记忆 (64维)",
+      "x": 980.0,
+      "y": 260.0,
+      "params": {
+        "mode": "gru",
+        "stack_frames": 4,
+        "gru_hidden_dim": 64,
+        "gru_layers": 1
+      }
+    },
+    {
+      "id": "backbone_1",
+      "type": "backbone",
+      "title": "ResMLP + GRU 骨干 (~90K)",
+      "x": 1280.0,
+      "y": 260.0,
+      "params": {
+        "arch": "resmlp",
+        "target_params": 90000,
+        "num_layers": 2,
+        "activation": "gelu",
+        "norm": "layernorm",
+        "dropout": 0.05,
+        "l2": 0.0001
+      }
+    },
+    {
+      "id": "head_move",
+      "type": "head_categorical",
+      "title": "五向移动策略头",
+      "x": 1600.0,
+      "y": 60.0,
+      "params": {
+        "head_name": "move",
+        "dim": 5,
+        "class_names": "stay,up,down,left,right",
+        "loss": "ce",
+        "loss_weight": 1.0
+      }
+    },
+    {
+      "id": "head_fire",
+      "type": "head_binary",
+      "title": "开火触发门控头",
+      "x": 1600.0,
+      "y": 280.0,
+      "params": {
+        "head_name": "fire",
+        "loss_weight": 1.0,
+        "threshold": 0.5
+      }
+    },
+    {
+      "id": "head_value",
+      "type": "head_regression",
+      "title": "状态价值评估头",
+      "x": 1600.0,
+      "y": 480.0,
+      "params": {
+        "head_name": "value",
+        "dim": 1,
+        "loss": "huber",
+        "loss_weight": 0.3
+      }
+    },
+    {
+      "id": "dataset_1",
+      "type": "dataset_source",
+      "title": "序列轨迹数据源",
+      "x": 1600.0,
+      "y": 680.0,
+      "params": {
+        "data_path": "",
+        "use_synthetic": true,
+        "synthetic_samples": 360
+      }
+    },
+    {
+      "id": "selector_1",
+      "type": "action_selector",
+      "title": "时序动作选择器",
+      "x": 1920.0,
+      "y": 140.0,
+      "params": {
+        "policy_head": "move",
+        "temperature": 0.0,
+        "use_legal_mask": true
+      }
+    },
+    {
+      "id": "trainer_1",
+      "type": "trainer",
+      "title": "序列训练与导出器",
+      "x": 1920.0,
+      "y": 460.0,
+      "params": {
+        "epochs": 30,
+        "batch_size": 64,
+        "lr": 0.003,
+        "optimizer": "adamw",
+        "scheduler": "cosine",
+        "patience": 10,
+        "seed": 42,
+        "out_dir": ""
+      }
+    },
+    {
+      "id": "sink_1",
+      "type": "action_sink",
+      "title": "坦克 GRU 控制器",
+      "x": 2240.0,
+      "y": 140.0,
+      "params": {
+        "sink_kind": "game_key",
+        "target_label": "坦克大战 GRU 控制器"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e_visual_packer",
+      "source": "visual_1",
+      "source_port": "visual_emb",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_ego_packer",
+      "source": "ego_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_enemies_packer",
+      "source": "enemies_1",
+      "source_port": "block",
+      "target": "packer_1",
+      "target_port": "blocks"
+    },
+    {
+      "id": "e_packer_prep",
+      "source": "packer_1",
+      "source_port": "features",
+      "target": "preprocess_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_prep_temporal",
+      "source": "preprocess_1",
+      "source_port": "features",
+      "target": "temporal_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_temporal_backbone",
+      "source": "temporal_1",
+      "source_port": "features",
+      "target": "backbone_1",
+      "target_port": "features"
+    },
+    {
+      "id": "e_backbone_move",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_move",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_backbone_fire",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_fire",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_backbone_value",
+      "source": "backbone_1",
+      "source_port": "trunk",
+      "target": "head_value",
+      "target_port": "trunk"
+    },
+    {
+      "id": "e_move_selector",
+      "source": "head_move",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_fire_selector",
+      "source": "head_fire",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_value_selector",
+      "source": "head_value",
+      "source_port": "head",
+      "target": "selector_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_move_trainer",
+      "source": "head_move",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_fire_trainer",
+      "source": "head_fire",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_value_trainer",
+      "source": "head_value",
+      "source_port": "head",
+      "target": "trainer_1",
+      "target_port": "heads"
+    },
+    {
+      "id": "e_dataset_trainer",
+      "source": "dataset_1",
+      "source_port": "dataset",
+      "target": "trainer_1",
+      "target_port": "dataset"
+    },
+    {
+      "id": "e_selector_sink",
+      "source": "selector_1",
+      "source_port": "action",
+      "target": "sink_1",
+      "target_port": "action"
+    }
+  ]
+}
